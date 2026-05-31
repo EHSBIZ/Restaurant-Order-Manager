@@ -147,19 +147,19 @@ void SystemAdmin::addRestaurant() {
     int prepTime;
 
     cout << "Enter restaurant name: \n";
-    cin >> name, cin.ignore();
+    cin >> name; cin.ignore();
 
     cout << "Enter address: \n";
     getline(cin, address);
 
     cout << "Enter phone number: \n";
-    cin >> phoneNumber, cin.ignore();
+    cin >> phoneNumber; cin.ignore();
 
     cout << "Enter information: \n";
     getline(cin, info);
 
     cout << "Enter preparaion time: \n";
-    cin >> prepTime, cin.ignore();
+    cin >> prepTime; 
 
     Restaurant newRest(0, name, address, 1, prepTime, phoneNumber, info);
 
@@ -188,7 +188,25 @@ void SystemAdmin::report() {
 
     for (auto rest : rests) 
         delete rest;
+
+    double sales = restDAO->getTotalSales();
+    int orders = restDAO->getTotalOrders();
+
+    cout << "--------User Activity--------\n";
+    
+    auto userActivity = restDAO->getUserActivity();
+    
+    if (userActivity.empty()) {
+        cout << "No users found.\n";
+    }
+    
+    else {
+        cout << "Top customers by order count:\n";
+        int rank = 1;
+        
+        for (auto& [name, count] : userActivity)
+        cout << ' ' << rank++ << '.' << name << '-' << count << "orders\n";
+    }
+    
+    cout << "-----------------------------\n";
 }
-
-
-// مشاهده گزارش های کلی شامل آمار فروش، تعداد سفارش ها و میزان فعالیت کاربران

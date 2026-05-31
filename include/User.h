@@ -63,8 +63,6 @@ class SystemAdmin : public User {
         void addRestaurant();
         void changeRestStatus(int ID, bool s);
         void report();
-
-        // مشاهده گزارش های کلی شامل آمار فروش، تعداد سفارش ها و میزان فعالیت کاربران
 };
 
 #endif

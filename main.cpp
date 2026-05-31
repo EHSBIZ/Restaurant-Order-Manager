@@ -4,6 +4,7 @@
 #include                             "include/User.h"
 #include                            "include/Order.h"
 #include                       "include/Restaurant.h"
+#include               "include/DatabaseConnection.h"
 using                                  namespace std;
 #define int                                 long long
 #define sw                            sync_with_stdio
@@ -11,6 +12,68 @@ using                                  namespace std;
 #define fast       ios::sw(0),cin.tie(0),cout.tie(0);
 const int   N = 1e5 + 5, M = 1e9 + 7, inf = 1e18 + 8;
 
+void createTables(DatabaseConnection& db) {
+    string createRestaurants = R"(
+        CREATE TABLE IF NOT EXISTS restaurants (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            NAME TEXT NOT NULL,
+            address TEXT NOT NULL,
+            status INTEGER DEFAULT 1,
+            prep_time INTEGER NOT NULL,
+            phone TEXT,
+            info TEXT
+            );
+    )";
+
+    string createUsers = R"(
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            role TEXT NOT NULL
+        );
+    )";
+
+    string createItems = R"(
+        CREATE TABLE IF NOT EXISTS items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            restaurant_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            info TEXT,
+            cost REAL NOT NULL,
+            type TEXT NOT NULL,
+            is_avaiable INTEGER DEFAULT 1,
+            food_prep_time INTEGER,
+            drink_volume INTEGER
+        );
+    )";
+
+    string createOrders = R"(
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_id INTEGER NOT NULL,
+            restaurant_id INTEGER NOT NULL,
+            status TEXT DEFAULT 'Preparing',
+            order_date TEXT DEFAULT CURRENT_TIMESTAMP,
+            total_rpice REAL DEFAULT 0
+        );
+    )";
+
+    string createOrderItems = R"(
+        CREATE TABLE IF NOT EXISTS order_items (
+            order_id INTEGER NOT NULL,
+            item_id INTEGER NOT NULL,
+            quantity INTEGER DEFAULT 1,
+            price_at_order REAL NOT NULL,
+            PRIMARY KEY (order_id, item_id)
+        );
+    )";
+
+    db.execute(createRestaurants);
+    db.execute(createUsers);
+    db.execute(createItems);
+    db.execute(createOrders);
+    db.execute(createOrderItems);
+}
 
 signed main() {
     fast; 
@@ -149,8 +212,17 @@ signed main() {
     }
     
     else {
+        DatabaseConnection db("../database/restaurant_manager.db");
+
+        if (!db.open()) {
+            cerr << "Can't connect to database!\n";
+            return 1;
+        }
+
+        createTables(db);
+
         cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
-        SystemAdmin systemAdmin(name);
+        SystemAdmin systemAdmin(name, &db);
 
         cout << "Actions:\n";
         cout << "1.add restaurant/2.change restaurant status/3.report of selling/4.exit\n";
@@ -170,10 +242,15 @@ signed main() {
                 systemAdmin.addRestaurant();
                 
             else if (action == 2) {
-                cout << "Enter the new status:\n";
-                string newst;
-                cin >> newst;
-                systemAdmin.changeRestaurantStatus(newst);
+                int id; bool status;
+
+                cout << "Enter the id:\n";
+                cin >> id;
+
+                cout << "Enter the status (1 for active and 0 for inactive):\n";
+                cin >> status;
+
+                systemAdmin.changeRestStatus(id, status);
             }
                 
             else if (action == 3)

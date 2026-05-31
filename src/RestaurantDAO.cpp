@@ -5,7 +5,7 @@
 RestaurantDAO::RestaurantDAO(DatabaseConnection& cn) : connect(cn) {}
 
 bool RestaurantDAO::addRestaurant(const Restaurant& rest) {
-    string sql = "INSERT INTO restaurants (name, address, status, prep_time. phone, info) "
+    string sql = "INSERT INTO restaurants (name, address, status, prep_time, phone, info) "
                  "VALUES ('" + rest.getName() + "', '" + rest.getAddress() + "', " +
                 to_string(rest.getStatus()) + ", " + to_string(rest.getPrepTime()) +
             ", '" + rest.getPhoneNumber() + "', '" + rest.getInfo() + "')';";
@@ -38,7 +38,7 @@ vector <Restaurant*> RestaurantDAO::getAllRestaurants() {
 }
 
 Restaurant* RestaurantDAO::getRestaurant(int ID) {
-    string sql = "SELECT* FROM restaurant WHERE id = " + to_string(ID) + ";";
+    string sql = "SELECT* FROM restaurants WHERE id = " + to_string(ID) + ";";
 
     sqlite3_stmt* stmt;
 
@@ -74,7 +74,7 @@ bool RestaurantDAO::updateRestaurant(const Restaurant& rest) {
                 "', prep_time = " + to_string(rest.getPrepTime()) +
                 ", phone = '"  + rest.getPhoneNumber() + 
                 "', info = " + rest.getInfo() +
-                "' WHER id = " + to_string(rest.getID()) + ";";
+                "' WHERE id = " + to_string(rest.getID()) + ";";
 
     return connect.execute(sql);
 }
@@ -118,11 +118,20 @@ map <string, int> RestaurantDAO::getUserActivity() {
     map <string, int> activity;
 
     string sql = "SELECT u.name, COUNT(o.id) as order_count "
-                 "FROM useres u "
+                 "FROM useres u"
                  "LEFT JOIN orders o ON u.id = o.customer_id "
                  "GROUP BY u.id "
                  "ORDER BY order_count DESC;";
 
     sqlite3_stmt* stmt;
     sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    while(sqlite3_step(stmt) == SQLITE_ROW) {
+        string name = (const char*)sqlite3_column_text(stmt, 0);
+        int orderCount = sqlite3_column_int(stmt, 1);
+        activity[name] = orderCount;
+    }
+
+    sqlite3_finalize(stmt);
+    return activity;
 }
