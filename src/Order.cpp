@@ -4,7 +4,7 @@
 #include "../include/Item.h"
 
 
-Order::Order(Customer* c, Restaurant* r) : customer(c), restaurant(r) {}
+Order::Order(Customer* c, Restaurant* r) : customer(c), restaurant(r), totalCost(0) {}
 
 Order::Order(int id, Customer* c, Restaurant* r, string s) 
 : orderID(id), customer(c), restaurant(r), status(s) {}
@@ -15,11 +15,13 @@ Order::~Order() {
 
 void Order::addItem(Item* item) {
     items.push_back(item);
+    totalCost += item->getCost();
 }
 
 void Order::remItem(int itemID) {
     for (int i = 0; i < items.size(); ++i) 
         if (items[i]->getID() == itemID) {
+            totalCost -= items[i]->getCost();
             cout << items[i]->getName() << " has been deleted from order.\n";
             items.erase(items.begin() + i);
             return;
@@ -44,16 +46,24 @@ const vector <Item*>& Order::getItems() const {
     return items;
 }
 
-string Order::getStatus() const {
+string Order::getStatus() {
     return status;
 }
 
-int Order::getOrderID() const {
+int Order::getOrderID() {
     return orderID;
 }
 
-Customer* Order::getCustomer() const {
+double Order::getTotalCost() {
+    return totalCost;
+}
+
+Customer* Order::getCustomer() {
     return customer;
+}
+
+Restaurant* Order::getRestaurant() {
+    return restaurant;
 }
 
 void Order::display() {

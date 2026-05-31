@@ -11,11 +11,13 @@ using namespace std;
 class User {
     private:
         string name;
+        int userID;
         
     public:
-        User(string n);
+        User(string n, int ID);
         virtual ~User() {};
         string getName();
+        int getID();
 };
 
 class Customer : public User {
@@ -24,7 +26,7 @@ class Customer : public User {
         vector <Order*> orderHistory;
 
     public:
-        Customer(string n);
+        Customer(string n, int ID);
         ~Customer();
 
         void addToSC(Item* item);
@@ -42,7 +44,7 @@ class Manager : public User {
         Restaurant* myRest;
 
     public:
-        Manager(string n, Restaurant* r);
+        Manager(string n, int ID, Restaurant* r);
         void editRestaurantInfo(string i);
         void addToRestMenu(Item* item);
         void remFromRestMenu(int itemID);
@@ -58,7 +60,7 @@ class SystemAdmin : public User {
         RestaurantDAO* restDAO;
 
     public:
-        SystemAdmin(string n, DatabaseConnection* cn);
+        SystemAdmin(string n, int ID, DatabaseConnection* cn);
         ~SystemAdmin();
         void addRestaurant();
         void changeRestStatus(int ID, bool s);

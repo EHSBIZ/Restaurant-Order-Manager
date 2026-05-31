@@ -1,5 +1,4 @@
 #include "../include/RestaurantDAO.h"
-// #include "../include/Restaurant.h"
 #include <sqlite3.h>
 
 RestaurantDAO::RestaurantDAO(DatabaseConnection& cn) : connect(cn) {}

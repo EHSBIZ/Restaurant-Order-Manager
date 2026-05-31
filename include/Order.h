@@ -10,6 +10,7 @@ class Item;
 class Order {
     private:
         int orderID;
+        double totalCost;
         Customer* customer;
         Restaurant* restaurant;
 
@@ -29,9 +30,11 @@ class Order {
         void setOrderID(int i);
         
         const vector <Item*>& getItems() const;
-        string getStatus() const;
-        int getOrderID() const;
-        Customer* getCustomer() const;
+        string getStatus();
+        int getOrderID();
+        double getTotalCost();
+        Customer* getCustomer();
+        Restaurant* getRestaurant();
 
         void display();
         

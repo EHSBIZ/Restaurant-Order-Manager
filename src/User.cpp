@@ -1,9 +1,17 @@
 #include "../include/User.h"
 #include "../include/Restaurant.h"
 
-User::User(string n) : name(n) {}
+User::User(string n, int ID) : name(n), userID(ID) {}
 
-Customer::Customer(string n) : User(n) {}
+string User::getName() {
+    return name;
+}
+
+int User::getID() {
+    return userID;
+}
+
+Customer::Customer(string n, int ID) : User(n, ID) {}
 
 Customer::~Customer() {
     for (auto order : orderHistory)
@@ -97,7 +105,8 @@ void Customer::getOrderHistory() {
     }
 }
 
-Manager::Manager(string n, Restaurant* r) : User(n), myRest(r) {}
+Manager::Manager(string n, int ID, Restaurant* r) 
+: User(n, ID), myRest(r) {}
 
 void Manager::editRestaurantInfo(string i) {
     myRest->setInfo(i);
@@ -133,7 +142,7 @@ Restaurant* Manager::getRestaurant() const {
     return myRest;
 }
 
-SystemAdmin::SystemAdmin(string n, DatabaseConnection* cn) : User(n) {
+SystemAdmin::SystemAdmin(string n, int ID, DatabaseConnection* cn) : User(n, ID) {
     connect = cn;
     restDAO = new RestaurantDAO(*connect);
 }
