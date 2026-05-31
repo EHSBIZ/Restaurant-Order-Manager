@@ -1,0 +1,194 @@
+#include "../include/User.h"
+#include "../include/Restaurant.h"
+
+User::User(string n) : name(n) {}
+
+Customer::Customer(string n) : User(n) {}
+
+Customer::~Customer() {
+    for (auto order : orderHistory)
+        delete order;
+
+    orderHistory.clear();
+    shoppingCart.clear();
+}
+
+void Customer::addToSC(Item* item) {
+    shoppingCart.push_back(item);
+}
+
+void Customer::removeFromSC(int ItemID) {
+    for (int i = 0; i < shoppingCart.size(); ++i)
+        if (shoppingCart[i]->getID() == ItemID) {
+            cout << shoppingCart[i]->getName() << " removed from shopping cart.\n";
+            shoppingCart.erase(shoppingCart.begin() + i);
+            return;
+        }
+        
+    cout << "Sorry! this item wasn't found.\n";
+}
+
+void Customer::showSC() {
+    cout << getName() << "'s shopping cart:\n";
+
+    for (auto item : shoppingCart) {
+        cout << "------------------------------";
+        cout <<  "\nID: " << item->getID();
+        cout <<  "\nName: " << item->getName();
+        cout <<  "\nInfo: " << item->getInfo();
+        cout <<  "\nCost: " << item->getCost();
+        cout <<  "\nIs available?: " << item->getAvailable();
+    }
+
+    cout << "------------------------------\n";
+}
+
+void Customer::clearSC() {
+    shoppingCart.clear();
+}
+
+void Customer::finalizeOrder(Restaurant* r) {
+    Order* newOrder = new Order(this, r);
+    newOrder->setOrderID(rand());
+
+    for (auto item : shoppingCart)
+        newOrder->addItem(item);
+
+    newOrder->setStatus("Preparing...");
+
+    r->addOrder(newOrder);
+    orderHistory.push_back(newOrder);
+    shoppingCart.clear();
+
+    cout << "Your order with the number " << newOrder->getOrderID() 
+    << " has been registered.\n";
+    newOrder->display();
+}
+
+void Customer::getOrderHistory() {
+    int counter = 1;
+
+    cout << "--------" << getName() << "'s order history--------\n";
+
+    for(auto Order : orderHistory) {
+        if (counter == 1)
+            cout << "1st order:\n";
+        else if (counter == 2)
+            cout << "2nd order:\n";
+        else if (counter == 3)
+            cout << "3rd order:\n";
+        else 
+            cout << counter << "th order:\n";
+
+        cout << "Order's status: " << Order->getStatus() << "\n";
+    
+        for (auto item : Order->getItems()) {
+            cout << "------------------------------";
+            cout <<  "\nID: " << item->getID();
+            cout <<  "\nName: " << item->getName();
+            cout <<  "\nInfo: " << item->getInfo();
+            cout <<  "\nCost: " << item->getCost();
+            cout <<  "\nIs available?: " << item->getAvailable();
+        }
+    
+        cout << "------------------------------\n";
+
+        counter++;
+    }
+}
+
+Manager::Manager(string n, Restaurant* r) : User(n), myRest(r) {}
+
+void Manager::editRestaurantInfo(string i) {
+    myRest->setInfo(i);
+}
+
+void Manager::addToRestMenu(Item* item) {
+    myRest->addMenuItem(item);
+}
+
+void Manager::remFromRestMenu(int itemID) {
+    myRest->remMenuItem(itemID);
+}
+
+void Manager::getOrders() {
+    cout << myRest->getName() << "'s restaurant orders:\n";
+    
+    for (auto order : myRest->getOrders()) {
+        cout << "------------------------------";
+        cout <<  "\nOrder ID: " << order->getOrderID();
+        cout <<  "\nCustomer: " << order->getCustomer()->getName();
+        cout <<  "\nStatus: " << order->getStatus();
+        cout <<  "\nNumber of items: " << order->getItems().size();
+    }
+
+    cout << "------------------------------\n";
+}
+
+void Manager::updateOrder(int orderID, string s) {
+    myRest->setOrderStatus(orderID, s);
+}
+
+Restaurant* Manager::getRestaurant() const {
+    return myRest;
+}
+
+SystemAdmin::SystemAdmin(string n, DatabaseConnection* cn) : User(n) {
+    connect = cn;
+    restDAO = new RestaurantDAO(*connect);
+}
+
+SystemAdmin::~SystemAdmin() {
+    delete restDAO;
+}
+
+void SystemAdmin::addRestaurant() {
+    string name, address, phoneNumber, info;
+    int prepTime;
+
+    cout << "Enter restaurant name: \n";
+    cin >> name, cin.ignore();
+
+    cout << "Enter address: \n";
+    getline(cin, address);
+
+    cout << "Enter phone number: \n";
+    cin >> phoneNumber, cin.ignore();
+
+    cout << "Enter information: \n";
+    getline(cin, info);
+
+    cout << "Enter preparaion time: \n";
+    cin >> prepTime, cin.ignore();
+
+    Restaurant newRest(0, name, address, 1, prepTime, phoneNumber, info);
+
+    cout << (restDAO->addRestaurant(newRest) ? 
+    "Restaurant added successfully!\n" : "Failed to add restaurant.\n");
+}
+
+void SystemAdmin::changeRestStatus(int ID, bool s) {
+    cout << (restDAO->changeRestaurantStatus(ID, s) ? 
+    "Restaurant status updated!\n" : "Failed to update status.\n");
+}
+
+void SystemAdmin::report() {
+    auto rests = restDAO->getAllRestaurants();
+
+    cout << "--------Restaurants's Report--------\n";
+    cout << "Number of restaurants: " << rests.size() << "\n";
+
+    int actives = 0;
+
+    for (auto rest : rests)
+        actives += (rest->getStatus());
+
+    cout << "Active restaurants:" << actives << "\n";
+    cout << "Inactive restaurants:" << rests.size() - actives << "\n";
+
+    for (auto rest : rests) 
+        delete rest;
+}
+
+
+// مشاهده گزارش های کلی شامل آمار فروش، تعداد سفارش ها و میزان فعالیت کاربران

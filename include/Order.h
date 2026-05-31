@@ -1,0 +1,41 @@
+#include <bits/stdc++.h>
+#ifndef ORDER_H
+#define ORDER_H
+using namespace std;
+
+class Customer;
+class Restaurant;
+class Item;
+
+class Order {
+    private:
+        int orderID;
+        Customer* customer;
+        Restaurant* restaurant;
+
+        vector <Item*> items;
+        string status;
+        
+    public:
+        Order(Customer* c, Restaurant* r);
+        Order(int id, Customer* c, Restaurant* r, string s);
+        ~Order();
+
+        void addItem(Item* item);
+        void remItem(int itemID);
+        void clearItems();
+        
+        void setStatus(string s);
+        void setOrderID(int i);
+        
+        const vector <Item*>& getItems() const;
+        string getStatus() const;
+        int getOrderID() const;
+        Customer* getCustomer() const;
+
+        void display();
+        
+};
+
+
+#endif

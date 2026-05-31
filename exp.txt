@@ -1,0 +1,16 @@
+1.bakhsh orderID dorost beshe -
+2.gofte bayad manager betone item ro viraiesh kone
+3.            if (action == 1) {
+                customer.addToSC(&drink1);
+                // inja dorost beshe
+            } main.cpp
+
+            و 
+
+            else if (action == 2) {
+                manager.addToRestMenu(&drink1);
+                // inja dorost beshe
+            }
+
+4.bakhsh systemadmin main.cpp naghese
+
