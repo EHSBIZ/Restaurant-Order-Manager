@@ -69,11 +69,11 @@ bool RestaurantDAO::changeRestaurantStatus(int ID, bool status) {
 }
 
 bool RestaurantDAO::updateRestaurant(const Restaurant& rest) {
-    string sql = "UPDATE restaurant SET name '" + rest.getName() +
+    string sql = "UPDATE restaurants SET name = '" + rest.getName() +
                 "', address = '" + rest.getAddress() +
                 "', prep_time = " + to_string(rest.getPrepTime()) +
                 ", phone = '"  + rest.getPhoneNumber() + 
-                "', info = " + rest.getInfo() +
+                "', info = '" + rest.getInfo() +
                 "' WHERE id = " + to_string(rest.getID()) + ";";
 
     return connect.execute(sql);
@@ -118,7 +118,7 @@ map <string, int> RestaurantDAO::getUserActivity() {
     map <string, int> activity;
 
     string sql = "SELECT u.name, COUNT(o.id) as order_count "
-                 "FROM useres u"
+                 "FROM users u "
                  "LEFT JOIN orders o ON u.id = o.customer_id "
                  "GROUP BY u.id "
                  "ORDER BY order_count DESC;";

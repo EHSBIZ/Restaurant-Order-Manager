@@ -54,7 +54,7 @@ void createTables(DatabaseConnection& db) {
             restaurant_id INTEGER NOT NULL,
             status TEXT DEFAULT 'Preparing',
             order_date TEXT DEFAULT CURRENT_TIMESTAMP,
-            total_rpice REAL DEFAULT 0
+            total_price REAL DEFAULT 0
         );
     )";
 
