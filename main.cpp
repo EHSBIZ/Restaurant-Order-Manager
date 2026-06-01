@@ -75,6 +75,10 @@ void createTables(DatabaseConnection& db) {
     db.execute(createOrderItems);
 }
 
+int cnt_order = 10000;
+int cnt_user = 10000;
+int cnt_restaurant = 10000;
+
 signed main() {
     fast; 
 
@@ -106,7 +110,7 @@ signed main() {
 
     if (role == 1) {
         cout << "Hello " << name << "! You have successfully logged in as customer!\n";
-        Customer customer(name);
+        Customer customer(name, cnt_user++);
 
         cout << "Actions:\n";
         cout << "shopping cart: (1.add item/2.remove item/3.show/4.clear)\n";
@@ -160,7 +164,7 @@ signed main() {
     
     else if (role == 2) {
         cout << "Hello " << name << "! You have successfully logged in as manager!\n";
-        Manager manager(name, &myRest);
+        Manager manager(name, cnt_user++, &myRest);
 
         cout << "Actions:\n";
         cout << "1.edit restaurant info/2.add to menu/3.remove from menu\n/4.get orders/5.update order/6.exit\n";
@@ -222,7 +226,7 @@ signed main() {
         createTables(db);
 
         cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
-        SystemAdmin systemAdmin(name, &db);
+        SystemAdmin systemAdmin(name, cnt_user++, &db);
 
         cout << "Actions:\n";
         cout << "1.add restaurant/2.change restaurant status/3.report of selling/4.exit\n";

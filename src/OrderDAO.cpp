@@ -17,7 +17,7 @@ int OrderDAO::saveOrder(Order* order) {
         return -1;
     }
 
-    sql = "SELECT lst_insert_rowid();";
+    sql = "SELECT last_insert_rowid();";
     sqlite3_stmt* stmt;
     sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
 
@@ -45,6 +45,10 @@ Order* OrderDAO::getOrder(int orderID) {
         string status = (const char*)sqlite3_column_text(stmt, 3);
         string date = (const char*)sqlite3_column_text(stmt, 4);
         double totalCost = sqlite3_column_double(stmt, 5);
+
+        order = new Order(nullptr, nullptr);
+        order->setOrderID(ID);
+        order->setStatus(status);
     }
 
     sqlite3_finalize(stmt);
@@ -65,6 +69,11 @@ vector <Order*> OrderDAO::getOrdersByRestaurant(int restID) {
         string status = (const char*)sqlite3_column_text(stmt, 3);
         string date = (const char*)sqlite3_column_text(stmt, 4);
         double totalCost = sqlite3_column_double(stmt, 5);
+
+        Order* order = new Order(nullptr, nullptr);
+        order->setOrderID(ID);
+        order->setStatus(status);
+        orders.push_back(order);
     }
 
     sqlite3_finalize(stmt);
@@ -87,6 +96,11 @@ vector <Order*> OrderDAO::getOrdersByCustomer(int customerID) {
         string status = (const char*)sqlite3_column_text(stmt, 2);
         string orderDate = (const char*)sqlite3_column_text(stmt, 3);
         double totalCost = sqlite3_column_double(stmt, 4);
+
+        Order* order = new Order(nullptr, nullptr);
+        order->setOrderID(orderID);
+        order->setStatus(status);
+        orders.push_back(order);
     }
 
     sqlite3_finalize(stmt);
