@@ -3,6 +3,8 @@
 Item::Item(int id, string n, string i, double c,  string t, bool av) 
 : itemID(id), itemName(n), itemInfo(i), itemCost(c), itemType(t), isAvailable(av) {}
 
+Item::~Item() {}
+
 int Item::getID() const {
     return itemID;
 }
@@ -34,6 +36,8 @@ void Item::setAvailable(bool a) {
 Food::Food(int id, string n, string i, double c, string t, bool av, int fpt)
 : Item(id, n, i, c, t, av) , foodPreTime(fpt) {}
 
+Food::~Food() {}
+
 int Food::getFoodPreTime() const {
     return foodPreTime;
 }
@@ -47,3 +51,4 @@ int Drink::getDrinkVolume() const {
 
 Other::Other(int id, string n, string i, double c, string t, bool av) 
 : Item(id, n, i, c, t, av) {}
+

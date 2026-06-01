@@ -6,10 +6,6 @@
 #include                       "include/Restaurant.h"
 #include               "include/DatabaseConnection.h"
 using                                  namespace std;
-#define int                                 long long
-#define sw                            sync_with_stdio
-#pragma GCC       optimize("Ofast, unroll-loops, O3")
-#define fast       ios::sw(0),cin.tie(0),cout.tie(0);
 const int   N = 1e5 + 5, M = 1e9 + 7, inf = 1e18 + 8;
 
 void createTables(DatabaseConnection& db) {
@@ -80,11 +76,7 @@ int cnt_user = 10000;
 int cnt_restaurant = 10000;
 
 signed main() {
-    fast; 
-
-    srand(time(nullptr));
-
-    //cout << yekseri tozihat
+    cout << "------WECLOME TO RESTAURANT MANAGER SYSTEM------\n";
 
     int role;
     string name;
@@ -93,8 +85,7 @@ signed main() {
 
     cin >> name;
 
-    cout << "Enter a number for your role (1.Customer/2.Manager/3.System admin):\n";
-
+    cout << "Enter a number for your role (1.Customer / 2.Manager / 3.System admin):\n";
 
     while (true) {
         cin >> role;
@@ -105,21 +96,18 @@ signed main() {
         cout << "Try again! enter 1 or 2 or 3.\n";
     }
 
-    Restaurant myRest(1001, "myRest", "Mashhad, Ahmadabad", 1, 35, "05176459872", "best restaurant in mashhad!");
-    Drink drink1(1, "Soda", "just a drink", 5, "Drink", 1, 900);
-
     if (role == 1) {
         cout << "Hello " << name << "! You have successfully logged in as customer!\n";
         Customer customer(name, cnt_user++);
 
-        cout << "Actions:\n";
-        cout << "shopping cart: (1.add item/2.remove item/3.show/4.clear)\n";
-        cout << "5.finalize order/6.get order history/7.exit\n";
+        // aval yek rest vase customer entekhab kon
 
-        // cout << "1.add item to shopping cart\n";
-        // cout << "2.remove item from shopping cart\n";
-        // cout << "3.show shopping cart\n";
-        // cout << "4.clear shopping cart\n";
+        cout << "--------ACTIONS--------\n";
+        cout << "1.add item to shopping cart\n";
+        cout << "2.remove item from shopping cart\n";
+        cout << "3.show shopping cart\n";
+        cout << "4.clear shopping cart\n";
+        cout << "5.finalize order\n6.get order history\n7.exit\n";
 
         
         while (true) {
@@ -134,8 +122,9 @@ signed main() {
             }
 
             if (action == 1) {
-                customer.addToSC(&drink1);
-                // inja dorost beshe
+                // menu rest baz mishe
+
+                // customer.addToSC(&drink1);
             }
 
             else if (action == 2) {
@@ -151,7 +140,7 @@ signed main() {
             else if (action == 4)
                 customer.clearSC();
 
-            else if (action == 5)
+            else if (action == 5) 
                 customer.finalizeOrder(&myRest);
 
             else if (action == 6)
@@ -164,10 +153,14 @@ signed main() {
     
     else if (role == 2) {
         cout << "Hello " << name << "! You have successfully logged in as manager!\n";
+
+        //dar asl list rest ha biad manager az tosh entekhab kone
+
+        Restaurant myRest(1001, "myRest", "Mashhad, Ahmadabad", 1, 35, "05176459872", "best!");
         Manager manager(name, cnt_user++, &myRest);
 
-        cout << "Actions:\n";
-        cout << "1.edit restaurant info/2.add to menu/3.remove from menu\n/4.get orders/5.update order/6.exit\n";
+        cout << "--------ACTIONS--------\n";
+        cout << "1.edit restaurant info\n2.add to menu\n3.remove from menu\n4.get orders\n5.update order\n6.exit\n";
         
         while (true) {
             cout << "so what do you want to do?:\n";
@@ -188,8 +181,9 @@ signed main() {
             }
 
             else if (action == 2) {
-                manager.addToRestMenu(&drink1);
-                // inja dorost beshe
+                // bia etelaat kole item ro begir baad ezafe bokon
+
+                // manager.addToRestMenu(&drink1);
             }
 
             else if (action == 3)  {
@@ -228,8 +222,8 @@ signed main() {
         cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
         SystemAdmin systemAdmin(name, cnt_user++, &db);
 
-        cout << "Actions:\n";
-        cout << "1.add restaurant/2.change restaurant status/3.report of selling/4.exit\n";
+        cout << "--------ACTIONS--------\n";
+        cout << "1.add restaurant\n2.change restaurant status\n3.report of selling\n4.exit\n";
         
         while (true) {
             cout << "so what do you want to do?:\n";
