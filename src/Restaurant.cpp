@@ -56,17 +56,21 @@ void Restaurant::displayMenu() {
         return;
     }
 
-    cout << restaurantName << "'s menu:\n";
-    cout << "------------------------------\n";
-
+    cout << "\n" << restaurantName << "'s menu: \n";
+    cout << "=======================================\n";
+    
     for (auto item : menu) {
         cout <<  "ID: " << item->getID() << "\n";
         cout <<  "Name: " << item->getName() << "\n";
         cout <<  "Info: " << item->getInfo() << "\n";
         cout <<  "Cost: " << item->getCost() << "\n";
         cout <<  "Type: " << item->getType() << "\n";
-        cout <<  "Is available?: " << item->getAvailable() << "\n";
-        cout << "------------------------------\n";
+        cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
+
+        if (item->getID() == menu[menu.size() - 1]->getID())
+            cout << "=======================================\n";
+        else
+            cout << "- - - - - - - - - - - - - - - - - - - -\n";
     }
 }
 

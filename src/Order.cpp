@@ -67,16 +67,20 @@ Restaurant* Order::getRestaurant() {
 }
 
 void Order::display() {
-    cout << customer->getName() << "'s order:\n";
-
+    cout << "\n" << customer->getName() << "'s order: \n";
+    cout << "=======================================\n";
+    
     for (auto item : items) {
-        cout << "------------------------------";
-        cout <<  "\nID: " << item->getID();
-        cout <<  "\nName: " << item->getName();
-        cout <<  "\nInfo: " << item->getInfo();
-        cout <<  "\nCost: " << item->getCost();
-        cout <<  "\nIs available?: " << item->getAvailable();
-    }
+        cout <<  "ID: " << item->getID() << "\n";
+        cout <<  "Name: " << item->getName() << "\n";
+        cout <<  "Info: " << item->getInfo() << "\n";
+        cout <<  "Cost: " << item->getCost() << "\n";
+        cout <<  "Type: " << item->getType() << "\n";
+        cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
-    cout << "\n------------------------------\n";
+        if (item->getID() == items[items.size() - 1]->getID())
+            cout << "=======================================\n";
+        else
+            cout << "- - - - - - - - - - - - - - - - - - - -\n";
+    }
 }

@@ -25,6 +25,7 @@ Customer::~Customer() {
 
 void Customer::addToSC(Item* item) {
     shoppingCart.push_back(item);
+    cout << item->getName() << " added successfully!\n";
 }
 
 void Customer::removeFromSC(int ItemID) {
@@ -39,22 +40,32 @@ void Customer::removeFromSC(int ItemID) {
 }
 
 void Customer::showSC() {
-    cout << getName() << "'s shopping cart:\n";
-
-    for (auto item : shoppingCart) {
-        cout << "------------------------------";
-        cout <<  "\nID: " << item->getID();
-        cout <<  "\nName: " << item->getName();
-        cout <<  "\nInfo: " << item->getInfo();
-        cout <<  "\nCost: " << item->getCost();
-        cout <<  "\nIs available?: " << item->getAvailable();
+    if(shoppingCart.empty()) {
+        cout << "Oops! shopping cart is empty.\n";
+        return;
     }
 
-    cout << "\n------------------------------\n";
+    cout << "\n" << getName() << "'s shopping cart: \n";
+    cout << "=======================================\n";
+    
+    for (auto item : shoppingCart) {
+        cout <<  "ID: " << item->getID() << "\n";
+        cout <<  "Name: " << item->getName() << "\n";
+        cout <<  "Info: " << item->getInfo() << "\n";
+        cout <<  "Cost: " << item->getCost() << "\n";
+        cout <<  "Type: " << item->getType() << "\n";
+        cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
+
+        if (item->getID() == shoppingCart[shoppingCart.size() - 1]->getID())
+            cout << "=======================================\n";
+        else
+            cout << "- - - - - - - - - - - - - - - - - - - -\n";
+    }
 }
 
 void Customer::clearSC() {
     shoppingCart.clear();
+    cout <<"shopping cart cleared successfully!\n";
 }
 
 void Customer::finalizeOrder(Restaurant* r) {
@@ -87,7 +98,7 @@ void Customer::finalizeOrder(Restaurant* r) {
 void Customer::getOrderHistory() {
     int counter = 1;
 
-    cout << "--------" << getName() << "'s order history--------\n";
+    cout << "-------- " << getName() << "'s order history --------\n";
 
     for(auto Order : orderHistory) {
         if (counter == 1)
@@ -101,16 +112,21 @@ void Customer::getOrderHistory() {
 
         cout << "Order's status: " << Order->getStatus() << "\n";
     
+        cout << "=======================================\n";
+        
         for (auto item : Order->getItems()) {
-            cout << "------------------------------";
-            cout <<  "\nID: " << item->getID();
-            cout <<  "\nName: " << item->getName();
-            cout <<  "\nInfo: " << item->getInfo();
-            cout <<  "\nCost: " << item->getCost();
-            cout <<  "\nIs available?: " << item->getAvailable();
+            cout <<  "ID: " << item->getID() << "\n";
+            cout <<  "Name: " << item->getName() << "\n";
+            cout <<  "Info: " << item->getInfo() << "\n";
+            cout <<  "Cost: " << item->getCost() << "\n";
+            cout <<  "Type: " << item->getType() << "\n";
+            cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
+
+            if (item->getID() == Order->getItems()[Order->getItems().size() - 1]->getID())
+                cout << "=======================================\n";
+            else
+                cout << "- - - - - - - - - - - - - - - - - - - -\n";
         }
-    
-        cout << "\n------------------------------\n";
 
         counter++;
     }
@@ -136,16 +152,15 @@ void Manager::remFromRestMenu(int itemID) {
 
 void Manager::getOrders() {
     cout << myRest->getName() << "'s restaurant orders:\n";
+    cout << "------------------------------\n";
     
     for (auto order : myRest->getOrders()) {
-        cout << "------------------------------";
-        cout <<  "\nOrder ID: " << order->getOrderID();
-        cout <<  "\nCustomer: " << order->getCustomer()->getName();
-        cout <<  "\nStatus: " << order->getStatus();
-        cout <<  "\nNumber of items: " << order->getItems().size();
+        cout << "Order ID: " << order->getOrderID() << "\n";
+        cout << "Customer: " << order->getCustomer()->getName() << "\n";
+        cout << "Status: " << order->getStatus() << "\n";
+        cout << "Number of items: " << order->getItems().size() << "\n";
+        cout << "------------------------------\n";
     }
-
-    cout << "\n------------------------------\n";
 }
 
 void Manager::updateOrder(int orderID, string s) {

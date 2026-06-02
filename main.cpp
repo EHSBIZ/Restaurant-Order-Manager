@@ -85,9 +85,302 @@ int cnt_user = 10001;
 int cnt_order = 10001;
 int cnt_restaurant = 10001;
 
-signed main() {
-    cout << "------WECLOME TO RESTAURANT MANAGER SYSTEM------\n";
+string name;
 
+void customerSection(DatabaseConnection db) {
+    cout << "Hello " << name << "! You have successfully logged in as customer!\n";
+    Customer customer(name, cnt_user++, &db);
+
+    RestaurantDAO restDAO(db);
+    vector <Restaurant*> rests = restDAO.getAllRestaurants();
+
+    cout << "\n----------- RESTAURANTS LIST -----------\n";
+
+    if (rests.empty()) {
+        cout << "Oops! no restaurants available.\n";
+        return;
+    }
+
+    else {
+        for (auto rest : rests) 
+            cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
+    }
+
+    cout << "----------------------------------------\n\n";
+
+    int myRestID;
+    Restaurant* myRest = nullptr;
+    cout << "Now please enter ID of one restaurant: \n";
+
+    while (true) {
+        cin >> myRestID;
+
+        for (auto rest : rests)
+            if (rest->getID() == myRestID) {
+                myRest = rest;
+                break;
+            }
+
+        if (myRest != nullptr)
+            break;
+
+        cout << "Invalid restaurant ID! try again\n";
+    }
+
+    ItemDAO itemDAO(db);
+    vector <Item*> menu = itemDAO.getItemsByRest(myRest->getID());
+
+    for (auto item : menu)
+        myRest->addMenuItem(item);
+
+    if(myRest->getMenu().empty()) {
+        cout << "Oops! menu is empty.\n";
+        return;
+    }
+
+    system("cls");
+
+    
+    while (true) {
+        cout << " ------------- ACTIONS ------------- \n";
+        cout << "| Enter your action's number:       |\n";
+        cout << " -----------------------------------\n";
+        cout << "| 1.show restaurant's menu          |\n";
+        cout << "| 2.add item to shopping cart       |\n";
+        cout << "| 3.remove item from shopping cart  |\n";
+        cout << "| 4.show shopping cart              |\n";
+        cout << "| 5.clear shopping cart             |\n";
+        cout << "| 6.finalize order                  |\n";
+        cout << "| 7.get order history               |\n";
+        cout << "| 8.exit                            |\n";
+        cout << " -----------------------------------\n";
+        cout << "| after your action, type something |\n";
+        cout << " -----------------------------------\n";
+
+        int action, itemID;
+        cin >> action;
+
+        while (action < 1 || action > 8) {
+            cout << "Try again! enter from 1 to 8.\n";
+            cin >> action;
+        }
+
+        if (action == 1) 
+            myRest->displayMenu();
+
+        else if (action == 2) {
+            cout << "Enter item id: \n";
+            cin >> itemID;
+            customer.addToSC(findItemByID(myRest, itemID));
+        }
+
+        else if (action == 3) {
+            cout << "Enter item id: \n";
+            cin >> itemID;
+            customer.removeFromSC(itemID);
+        }
+
+        else if (action == 4) 
+            customer.showSC();
+
+        else if (action == 5)
+            customer.clearSC();
+
+        else if (action == 6) 
+            customer.finalizeOrder(myRest);
+
+        else if (action == 7)
+            customer.getOrderHistory();
+
+        else
+            break;
+
+        string s;
+        cin >> s;
+        system("cls");
+    }
+}
+
+void managerSection(DatabaseConnection db) {
+    cout << "Hello " << name << "! You have successfully logged in as manager!\n";
+
+    RestaurantDAO restDAO(db);
+    vector <Restaurant*> rests = restDAO.getAllRestaurants();
+
+    cout << "----------RESTAURANTS LIST----------\n";
+    
+
+    if (rests.empty()) {
+        cout << "Oops! no restaurants available.\n";
+        return;
+    }
+
+    else {
+        for (auto rest : rests) 
+            cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
+    }
+
+    cout << "------------------------------------\n";
+
+    int myRestID;
+    Restaurant* myRest = nullptr;
+    cout << "Now please enter ID of one restaurant: \n";
+
+    while (true) {
+        cin >> myRestID;
+
+        for (auto rest : rests)
+            if (rest->getID() == myRestID) {
+                myRest = rest;
+                break;
+            }
+
+        if (myRest != nullptr)
+            break;
+
+        cout << "Invalid restaurant ID! try again\n";
+    }
+
+    Manager manager(name, cnt_user++, myRest, &db);
+
+    cout << "\n-----------ACTIONS-----------\n";
+    cout << "1.edit restaurant info\n2.add to menu\n3.remove from menu\n4.get orders\n5.update order\n6.exit\n";
+    
+    while (true) {
+        cout << "so what do you want to do?:\n";
+
+        int action;
+        cin >> action; 
+
+        while (action < 1 || action > 6) {
+            cout << "Try again! enter from 1 to 6.\n";
+            cin >> action;
+        }
+
+        if (action == 1) {
+            cout << "Enter the new info for restaurant:\n";
+            string newinfo;
+            cin.ignore();
+            getline(cin, newinfo);
+            manager.editRestaurantInfo(newinfo);
+        }
+
+        else if (action == 2) {
+            string itemType, itemName, itemInfo;
+            double itemCost;
+            bool isAvailable;
+
+            cout << "Enter item's type (drink/food/else): \n";
+            cin >> itemType;
+
+            cout << "Enter " << itemType << "'s name: \n";
+            cin.ignore();
+            getline(cin, itemName);
+
+            cout << "Enter " << itemType << "'s info: \n";
+            getline(cin, itemInfo);
+
+            cout << "Enter " << itemType << "'s cost: \n";
+            cin >> itemCost;
+
+            cout << "Enter " << itemType << "'s availablity: \n";
+            cin >> isAvailable;
+            
+            if (itemType == "food") {
+                int foodPreTime;
+                cout << "Enter food's preparing time: \n";
+                cin >> foodPreTime;
+
+                Food* myFood = new Food(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, foodPreTime);
+                
+                manager.addToRestMenu(myFood);
+            }
+            
+            else if (itemType == "drink") {
+                int drinkVolume;
+                cout << "Enter food's preparing time: \n";
+                cin >> drinkVolume;
+                
+                Drink* myDrink = new Drink(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, drinkVolume);
+
+                manager.addToRestMenu(myDrink);
+            }
+            
+            else {
+                Other* myOther = new Other(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable);
+
+                manager.addToRestMenu(myOther);
+            }
+
+            cout << itemType << " added successfully!\n";
+        }
+
+        else if (action == 3)  {
+            cout << "Enter item id: \n";
+            int itemID;
+            cin >> itemID;
+            manager.remFromRestMenu(itemID);
+        }
+        
+        else if (action == 4) 
+        manager.getOrders();
+        
+        else if (action == 5) {
+            cout << "Enter order id and new status: \n";
+            int orderID;
+            string newst;
+            cin >> orderID >> newst;
+            manager.updateOrder(orderID, newst);
+        }
+
+        else
+            break;
+
+    }
+}
+
+void systemAdminSection(DatabaseConnection db) {
+    cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
+        SystemAdmin systemAdmin(name, cnt_user++, &db);
+
+    cout << "-----------ACTIONS-----------\n";
+    cout << "1.add restaurant\n2.change restaurant status\n3.report of selling\n4.exit\n";
+    
+    while (true) {
+        cout << "so what do you want to do?:\n";
+
+        int action;
+        cin >> action;
+
+        while (action < 1 || action > 4) {
+            cout << "Try again! enter from 1 to 4.\n";
+            cin >> action;
+        }
+
+        if (action == 1) 
+            systemAdmin.addRestaurant(cnt_restaurant++);
+            
+        else if (action == 2) {
+            int id; bool status;
+
+            cout << "Enter the id:\n";
+            cin >> id;
+
+            cout << "Enter the status (1 for active and 0 for inactive):\n";
+            cin >> status;
+
+            systemAdmin.changeRestStatus(id, status);
+        }
+            
+        else if (action == 3)
+            systemAdmin.report();
+
+        else
+            break;
+    }
+}
+
+signed main() {
     DatabaseConnection db("database/restaurant_manager.db");
 
     if (!db.open()) {
@@ -97,299 +390,64 @@ signed main() {
 
     createTables(db);
 
-    int role;
-    string name;
-
-    cout << "Enter your name:\n";
-
-    getline(cin, name);
-
-    cout << "Enter a number for your role (1.Customer / 2.Manager / 3.System admin):\n";
-
+    //-------------------------------------------------------------//
+    
     while (true) {
-        cin >> role;
+        system("cls");
+        cout << " ---- WECLOME TO RESTAURANT MANAGER SYSTEM ---- \n";
+        cout << "| what do you want to do:                      |\n";
+        cout << " ---------------------------------------------- \n";
+        cout << "| 1.sign in                                    |\n";
+        cout << "| 2.sign up                                    |\n";
+        cout << "| 3.exit                                       |\n";
+        cout << " ---------------------------------------------- \n";
 
-        if (1 <= role && role <= 3)
-            break;
-
-        cout << "Try again! enter 1 or 2 or 3.\n";
-    }
-
-    if (role == 1) {
-        cout << "Hello " << name << "! You have successfully logged in as customer!\n";
-        Customer customer(name, cnt_user++, &db);
-
-        RestaurantDAO restDAO(db);
-        vector <Restaurant*> rests = restDAO.getAllRestaurants();
-
-        cout << "----------RESTAURANTS LIST----------\n";
-        
-
-        if (rests.empty()) {
-            cout << "Oops! no restaurants available.\n";
-            return 0;
-        }
-
-        else {
-            for (auto rest : rests) 
-                cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
-        }
-
-        cout << "------------------------------------\n";
-
-        int myRestID;
-        Restaurant* myRest = nullptr;
-        cout << "Now please enter ID of one restaurant: \n";
-
-        while (true) {
-            cin >> myRestID;
-    
-            for (auto rest : rests)
-                if (rest->getID() == myRestID) {
-                    myRest = rest;
-                    break;
-                }
-
-            if (myRest != nullptr)
-                break;
-
-            cout << "Invalid restaurant ID! try again\n";
-        }
-
-        ItemDAO itemDAO(db);
-        vector <Item*> menu = itemDAO.getItemsByRest(myRest->getID());
-
-        for (auto item : menu)
-            myRest->addMenuItem(item);
-
-        myRest->displayMenu();
-
-        if(myRest->getMenu().empty())
-            return 0;
-
-        cout << "\n--------ACTIONS--------\n";
-        cout << "1.add item to shopping cart\n";
-        cout << "2.remove item from shopping cart\n";
-        cout << "3.show shopping cart\n";
-        cout << "4.clear shopping cart\n";
-        cout << "5.finalize order\n6.get order history\n7.exit\n";
-
+        int action;
         
         while (true) {
-            cout << "so what do you want to do?:\n";
-
-            int action, itemID;
             cin >> action;
 
-            while (action < 1 || action > 7) {
-                cout << "Try again! enter from 1 to 7.\n";
-                cin >> action;
-            }
-
-            if (action == 1) {
-                cout << "Enter item id: \n";
-                cin >> itemID;
-                customer.addToSC(findItemByID(myRest, itemID));
-            }
-
-            else if (action == 2) {
-                cout << "Enter item id: \n";
-                cin >> itemID;
-                customer.removeFromSC(itemID);
-            }
-
-            else if (action == 3) 
-                customer.showSC();
-
-            else if (action == 4)
-                customer.clearSC();
-
-            else if (action == 5) 
-                customer.finalizeOrder(myRest);
-
-            else if (action == 6)
-                customer.getOrderHistory();
-
-            else
+            if (1<= action && action <= 3)
                 break;
+
+            cout << "Try again! enter 1 or 2 or 3.\n";
         }
-    }
-    
-    else if (role == 2) {
-        cout << "Hello " << name << "! You have successfully logged in as manager!\n";
 
-        RestaurantDAO restDAO(db);
-        vector <Restaurant*> rests = restDAO.getAllRestaurants();
-
-        cout << "----------RESTAURANTS LIST----------\n";
-        
-
-        if (rests.empty()) {
-            cout << "Oops! no restaurants available.\n";
+        if (action == 3)
             return 0;
-        }
 
-        else {
-            for (auto rest : rests) 
-                cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
-        }
-
-        cout << "------------------------------------\n";
-
-        int myRestID;
-        Restaurant* myRest = nullptr;
-        cout << "Now please enter ID of one restaurant: \n";
-
-        while (true) {
-            cin >> myRestID;
+        cout << "Enter your name:\n";
+        cin.ignore();
+        getline(cin, name);
     
-            for (auto rest : rests)
-                if (rest->getID() == myRestID) {
-                    myRest = rest;
-                    break;
-                }
-
-            if (myRest != nullptr)
+        cout << "Enter your role's number:\n";
+        cout << "1.Customer\n";
+        cout << "2.Manager\n";
+        cout << "3.System admin\n";
+    
+        int role;
+    
+        while (true) {
+            cin >> role;
+    
+            if (1 <= role && role <= 3)
                 break;
-
-            cout << "Invalid restaurant ID! try again\n";
+    
+            cout << "Try again! enter 1 or 2 or 3.\n";
         }
 
-        Manager manager(name, cnt_user++, myRest, &db);
-
-        cout << "--------ACTIONS--------\n";
-        cout << "1.edit restaurant info\n2.add to menu\n3.remove from menu\n4.get orders\n5.update order\n6.exit\n";
+        system("cls");
+    
+        if (role == 1) 
+            customerSection(db);
         
-        while (true) {
-            cout << "so what do you want to do?:\n";
-
-            int action;
-            cin >> action; 
-
-            while (action < 1 || action > 6) {
-                cout << "Try again! enter from 1 to 6.\n";
-                cin >> action;
-            }
-
-            if (action == 1) {
-                cout << "Enter the new info for restaurant:\n";
-                string newinfo;
-                cin.ignore();
-                getline(cin, newinfo);
-                manager.editRestaurantInfo(newinfo);
-            }
-
-            else if (action == 2) {
-                string itemType, itemName, itemInfo;
-                double itemCost;
-                bool isAvailable;
-
-                cout << "Enter item's type (drink/food/else): \n";
-                cin >> itemType;
-
-                cout << "Enter " << itemType << "'s name: \n";
-                cin.ignore();
-                getline(cin, itemName);
-
-                cout << "Enter " << itemType << "'s info: \n";
-                getline(cin, itemInfo);
-
-                cout << "Enter " << itemType << "'s cost: \n";
-                cin >> itemCost;
-
-                cout << "Enter " << itemType << "'s availablity: \n";
-                cin >> isAvailable;
-                
-                if (itemType == "food") {
-                    int foodPreTime;
-                    cout << "Enter food's preparing time: \n";
-                    cin >> foodPreTime;
-
-                    Food* myFood = new Food(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, foodPreTime);
-                    
-                    manager.addToRestMenu(myFood);
-                }
-                
-                else if (itemType == "drink") {
-                    int drinkVolume;
-                    cout << "Enter food's preparing time: \n";
-                    cin >> drinkVolume;
-                    
-                    Drink* myDrink = new Drink(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, drinkVolume);
-
-                    manager.addToRestMenu(myDrink);
-                }
-                
-                else {
-                    Other* myOther = new Other(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable);
-    
-                    manager.addToRestMenu(myOther);
-                }
-            }
-
-            else if (action == 3)  {
-                cout << "Enter item id: \n";
-                int itemID;
-                cin >> itemID;
-                manager.remFromRestMenu(itemID);
-            }
-            
-            else if (action == 4) 
-            manager.getOrders();
-            
-            else if (action == 5) {
-                cout << "Enter order id and new status: \n";
-                int orderID;
-                string newst;
-                cin >> orderID >> newst;
-                manager.updateOrder(orderID, newst);
-            }
-
-            else
-                break;
-        }
-    }
-    
-    else {
-        cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
-        SystemAdmin systemAdmin(name, cnt_user++, &db);
-
-        cout << "--------ACTIONS--------\n";
-        cout << "1.add restaurant\n2.change restaurant status\n3.report of selling\n4.exit\n";
+        else if (role == 2) 
+            managerSection(db);
         
-        while (true) {
-            cout << "so what do you want to do?:\n";
-
-            int action;
-            cin >> action;
-
-            while (action < 1 || action > 4) {
-                cout << "Try again! enter from 1 to 4.\n";
-                cin >> action;
-            }
-
-            if (action == 1) 
-                systemAdmin.addRestaurant(cnt_restaurant++);
-                
-            else if (action == 2) {
-                int id; bool status;
-
-                cout << "Enter the id:\n";
-                cin >> id;
-
-                cout << "Enter the status (1 for active and 0 for inactive):\n";
-                cin >> status;
-
-                systemAdmin.changeRestStatus(id, status);
-            }
-                
-            else if (action == 3)
-                systemAdmin.report();
-
-            else
-                break;
-        }
+        else 
+            systemAdminSection(db);
     }
+
 
 }
 
