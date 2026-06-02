@@ -1,5 +1,6 @@
 #include "../include/User.h"
 #include "../include/itemDAO.h"
+#include "../include/OrderDAO.h"
 #include "../include/Restaurant.h"
 
 User::User(string n, int ID) : name(n), userID(ID) {}
@@ -49,7 +50,7 @@ void Customer::showSC() {
         cout <<  "\nIs available?: " << item->getAvailable();
     }
 
-    cout << "------------------------------\n";
+    cout << "\n------------------------------\n";
 }
 
 void Customer::clearSC() {
@@ -58,12 +59,21 @@ void Customer::clearSC() {
 
 void Customer::finalizeOrder(Restaurant* r) {
     Order* newOrder = new Order(this, r);
-    newOrder->setOrderID(rand());
 
     for (auto item : shoppingCart)
         newOrder->addItem(item);
 
     newOrder->setStatus("Preparing...");
+
+    OrderDAO orderDAO(*connect);
+
+    int realOrderID = orderDAO.saveOrder(newOrder);
+
+    if(realOrderID != -1)
+        newOrder->setOrderID(realOrderID);
+
+    for(auto item : shoppingCart)
+        orderDAO.saveOrderItem(realOrderID, item->getID(), 1, item->getCost());
 
     r->addOrder(newOrder);
     orderHistory.push_back(newOrder);
@@ -100,7 +110,7 @@ void Customer::getOrderHistory() {
             cout <<  "\nIs available?: " << item->getAvailable();
         }
     
-        cout << "------------------------------\n";
+        cout << "\n------------------------------\n";
 
         counter++;
     }
@@ -135,7 +145,7 @@ void Manager::getOrders() {
         cout <<  "\nNumber of items: " << order->getItems().size();
     }
 
-    cout << "------------------------------\n";
+    cout << "\n------------------------------\n";
 }
 
 void Manager::updateOrder(int orderID, string s) {

@@ -1,4 +1,5 @@
 2.gofte bayad manager betone item ro viraiesh kone
-menuDAO zadam / userDAO bezan
-main.cpp: 104-126-156-183
-userDAO - menuDAO
+userDAO bezan
+system login in harfaro behtar kon
+
+*********debug hai mohem masalan id alaki nazane customer*******

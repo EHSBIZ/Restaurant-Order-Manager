@@ -3,6 +3,7 @@
 #include                             "include/Item.h"
 #include                             "include/User.h"
 #include                            "include/Order.h"
+#include                          "include/ItemDAO.h"
 #include                       "include/Restaurant.h"
 #include               "include/DatabaseConnection.h"
 using                                  namespace std;
@@ -37,7 +38,7 @@ void createTables(DatabaseConnection& db) {
             info TEXT,
             cost REAL NOT NULL,
             type TEXT NOT NULL,
-            is_avaiable INTEGER DEFAULT 1,
+            is_available INTEGER DEFAULT 1,
             food_prep_time INTEGER,
             drink_volume INTEGER
         );
@@ -155,10 +156,18 @@ signed main() {
             cout << "Invalid restaurant ID! try again\n";
         }
 
-        cout << "\n-------" << myRest->getName() << " MENU-------\n";
+        ItemDAO itemDAO(db);
+        vector <Item*> menu = itemDAO.getItemsByRest(myRest->getID());
+
+        for (auto item : menu)
+            myRest->addMenuItem(item);
+
         myRest->displayMenu();
 
-        cout << "--------ACTIONS--------\n";
+        if(myRest->getMenu().empty())
+            return 0;
+
+        cout << "\n--------ACTIONS--------\n";
         cout << "1.add item to shopping cart\n";
         cout << "2.remove item from shopping cart\n";
         cout << "3.show shopping cart\n";
@@ -282,6 +291,9 @@ signed main() {
                 cin.ignore();
                 getline(cin, itemName);
 
+                cout << "Enter " << itemType << "'s info: \n";
+                getline(cin, itemInfo);
+
                 cout << "Enter " << itemType << "'s cost: \n";
                 cin >> itemCost;
 
@@ -293,9 +305,9 @@ signed main() {
                     cout << "Enter food's preparing time: \n";
                     cin >> foodPreTime;
 
-                    Food myFood(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, foodPreTime);
+                    Food* myFood = new Food(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, foodPreTime);
                     
-                    manager.addToRestMenu(&myFood);
+                    manager.addToRestMenu(myFood);
                 }
                 
                 else if (itemType == "drink") {
@@ -303,15 +315,15 @@ signed main() {
                     cout << "Enter food's preparing time: \n";
                     cin >> drinkVolume;
                     
-                    Drink myDrink(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, drinkVolume);
+                    Drink* myDrink = new Drink(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, drinkVolume);
 
-                    manager.addToRestMenu(&myDrink);
+                    manager.addToRestMenu(myDrink);
                 }
                 
                 else {
-                    Other myOther(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable);
+                    Other* myOther = new Other(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable);
     
-                    manager.addToRestMenu(&myOther);
+                    manager.addToRestMenu(myOther);
                 }
             }
 

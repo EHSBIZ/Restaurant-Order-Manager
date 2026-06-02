@@ -4,7 +4,7 @@
 ItemDAO::ItemDAO(DatabaseConnection& cn) : connect(cn) {}
 
 bool ItemDAO::addItem(Item* item, int restID) {
-    string sql = "INSERT INTO items (restaurant_id, name, info, cost, type, is_avaiable";
+    string sql = "INSERT INTO items (restaurant_id, name, info, cost, type, is_available";
 
     if (item->getType() == "food") {
         Food* food = dynamic_cast<Food*>(item);
@@ -79,7 +79,7 @@ bool ItemDAO::deleteItem(int itemID) {
 
 bool ItemDAO::changeAvailability(int itemID, bool available) {
     string sql = "UPDATE items SET is_available = " + to_string(available) +
-                 "WHERE id = " + to_string(itemID) + ";";
+                 " WHERE id = " + to_string(itemID) + ";";
 
     return connect.execute(sql);
 }

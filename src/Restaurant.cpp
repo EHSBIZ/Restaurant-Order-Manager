@@ -51,19 +51,23 @@ const vector <Item*>& Restaurant::getMenu() const {
 }
 
 void Restaurant::displayMenu() {
-    cout << restaurantName << "'s menu:\n";
-
-    for (auto item : menu) {
-        cout << "------------------------------";
-        cout <<  "\nID: " << item->getID();
-        cout <<  "\nName: " << item->getName();
-        cout <<  "\nInfo: " << item->getInfo();
-        cout <<  "\nCost: " << item->getCost();
-        cout <<  "\nType: " << item->getType();
-        cout <<  "\nIs available?: " << item->getAvailable();
+    if (menu.empty()) {
+        cout << "Oops! menu is empty.\n";
+        return;
     }
 
+    cout << restaurantName << "'s menu:\n";
     cout << "------------------------------\n";
+
+    for (auto item : menu) {
+        cout <<  "ID: " << item->getID() << "\n";
+        cout <<  "Name: " << item->getName() << "\n";
+        cout <<  "Info: " << item->getInfo() << "\n";
+        cout <<  "Cost: " << item->getCost() << "\n";
+        cout <<  "Type: " << item->getType() << "\n";
+        cout <<  "Is available?: " << item->getAvailable() << "\n";
+        cout << "------------------------------\n";
+    }
 }
 
 void Restaurant::addMenuItem(Item* item) {

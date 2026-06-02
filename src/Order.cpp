@@ -78,5 +78,5 @@ void Order::display() {
         cout <<  "\nIs available?: " << item->getAvailable();
     }
 
-    cout << "------------------------------\n";
+    cout << "\n------------------------------\n";
 }
