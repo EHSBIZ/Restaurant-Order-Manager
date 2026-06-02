@@ -27,7 +27,7 @@ void Order::remItem(int itemID) {
             return;
         }
 
-    cout << "Sorry! this item wasn't found.\n";
+    cout << "Sorry! This item wasn't found.\n";
 }
 
 void Order::clearItems() {

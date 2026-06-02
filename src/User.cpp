@@ -31,21 +31,21 @@ void Customer::addToSC(Item* item) {
 void Customer::removeFromSC(int ItemID) {
     for (int i = 0; i < shoppingCart.size(); ++i)
         if (shoppingCart[i]->getID() == ItemID) {
-            cout << shoppingCart[i]->getName() << " removed from shopping cart.\n";
+            cout << shoppingCart[i]->getName() << " removed from Shopping Cart.\n";
             shoppingCart.erase(shoppingCart.begin() + i);
             return;
         }
         
-    cout << "Sorry! this item wasn't found.\n";
+    cout << "Sorry! This item wasn't found.\n";
 }
 
 void Customer::showSC() {
     if(shoppingCart.empty()) {
-        cout << "Oops! shopping cart is empty.\n";
+        cout << "Oops! Shopping Cart is empty.\n";
         return;
     }
 
-    cout << "\n" << getName() << "'s shopping cart: \n";
+    cout << "\n" << getName() << "'s Shopping Cart: \n";
     cout << "=======================================\n";
     
     for (auto item : shoppingCart) {
@@ -65,7 +65,7 @@ void Customer::showSC() {
 
 void Customer::clearSC() {
     shoppingCart.clear();
-    cout <<"shopping cart cleared successfully!\n";
+    cout <<"Shopping Cart cleared successfully!\n";
 }
 
 void Customer::finalizeOrder(Restaurant* r) {

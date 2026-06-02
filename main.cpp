@@ -97,7 +97,7 @@ void customerSection(DatabaseConnection& db) {
     cout << "\n----------- RESTAURANTS LIST -----------\n";
 
     if (rests.empty()) {
-        cout << "Oops! no restaurants available.\n";
+        cout << "Oops! Restaurants list is empty.\n";
         return;
     }
 
@@ -124,7 +124,7 @@ void customerSection(DatabaseConnection& db) {
         if (myRest != nullptr)
             break;
 
-        cout << "Invalid restaurant ID! try again\n";
+        cout << "Invalid restaurant ID! Try again\n";
     }
 
     ItemDAO itemDAO(db);
@@ -134,7 +134,7 @@ void customerSection(DatabaseConnection& db) {
         myRest->addMenuItem(item);
 
     if(myRest->getMenu().empty()) {
-        cout << "Oops! menu is empty.\n";
+        cout << "Oops! Menu is empty.\n";
         return;
     }
     
@@ -144,23 +144,23 @@ void customerSection(DatabaseConnection& db) {
         cout << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
         cout << " -----------------------------------\n";
-        cout << "| 1.show restaurant's menu          |\n";
-        cout << "| 2.add item to shopping cart       |\n";
-        cout << "| 3.remove item from shopping cart  |\n";
-        cout << "| 4.show shopping cart              |\n";
-        cout << "| 5.clear shopping cart             |\n";
-        cout << "| 6.finalize order                  |\n";
-        cout << "| 7.get order history               |\n";
-        cout << "| 8.exit                            |\n";
+        cout << "| 1.Show restaurant's menu          |\n";
+        cout << "| 2.Add item to shopping cart       |\n";
+        cout << "| 3.Remove item from shopping cart  |\n";
+        cout << "| 4.Show shopping cart              |\n";
+        cout << "| 5.Clear shopping cart             |\n";
+        cout << "| 6.Finalize order                  |\n";
+        cout << "| 7.Get order history               |\n";
+        cout << "| 8.Exit                            |\n";
         cout << " -----------------------------------\n";
-        cout << "| after your action, type something |\n";
+        cout << "| After your action, type something |\n";
         cout << " -----------------------------------\n";
 
         int action, itemID;
         cin >> action;
 
         while (action < 1 || action > 8) {
-            cout << "Try again! enter from 1 to 8.\n";
+            cout << "Try again! Enter from 1 to 8.\n";
             cin >> action;
         }
 
@@ -208,7 +208,7 @@ void managerSection(DatabaseConnection& db) {
     cout << "\n----------- RESTAURANTS LIST -----------\n";
 
     if (rests.empty()) {
-        cout << "Oops! no restaurants available.\n";
+        cout << "Oops! Restaurants list is empty.\n";
         return;
     }
 
@@ -245,21 +245,21 @@ void managerSection(DatabaseConnection& db) {
         cout << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
         cout << " ----------------------------------- \n";
-        cout << "| 1.edit restaurant info            |\n";
-        cout << "| 2.add item to menu                |\n";
-        cout << "| 3.remove item from menu           |\n";
-        cout << "| 4.get orders                      |\n";
-        cout << "| 5.update order status             |\n";
-        cout << "| 6.exit                            |\n";
+        cout << "| 1.Edit restaurant info            |\n";
+        cout << "| 2.Add item to menu                |\n";
+        cout << "| 3.Remove item from menu           |\n";
+        cout << "| 4.Get orders                      |\n";
+        cout << "| 5.Update order status             |\n";
+        cout << "| 6.Exit                            |\n";
         cout << " ----------------------------------- \n";
-        cout << "| after your action, type something |\n";
+        cout << "| After your action, type something |\n";
         cout << " ----------------------------------- \n";
 
         int action;
         cin >> action; 
 
         while (action < 1 || action > 6) {
-            cout << "Try again! enter from 1 to 6.\n";
+            cout << "Try again! Enter from 1 to 6.\n";
             cin >> action;
         }
 
@@ -356,19 +356,19 @@ void systemAdminSection(DatabaseConnection& db) {
         cout << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
         cout << " ----------------------------------- \n";
-        cout << "| 1.add restaurant                  |\n";
-        cout << "| 2.change restaurant status        |\n";
-        cout << "| 3.report of selling               |\n";
-        cout << "| 4.exit                            |\n";
+        cout << "| 1.Add restaurant                  |\n";
+        cout << "| 2.Change restaurant status        |\n";
+        cout << "| 3.Report of selling               |\n";
+        cout << "| 4.Exit                            |\n";
         cout << " ----------------------------------- \n";
-        cout << "| after your action, type something |\n";
+        cout << "| After your action, type something |\n";
         cout << " ----------------------------------- \n";
 
         int action;
         cin >> action;
 
         while (action < 1 || action > 4) {
-            cout << "Try again! enter from 1 to 4.\n";
+            cout << "Try again! Enter from 1 to 4.\n";
             cin >> action;
         }
 
@@ -413,11 +413,11 @@ signed main() {
     while (true) {
         system("cls");
         cout << " ---- WECLOME TO RESTAURANT MANAGER SYSTEM ---- \n";
-        cout << "| what do you want to do:                      |\n";
+        cout << "| What do you want to do:                      |\n";
         cout << " ---------------------------------------------- \n";
-        cout << "| 1.sign in                                    |\n";
-        cout << "| 2.sign up                                    |\n";
-        cout << "| 3.exit                                       |\n";
+        cout << "| 1.Sign In                                    |\n";
+        cout << "| 2.Sign Up                                    |\n";
+        cout << "| 3.Exit                                       |\n";
         cout << " ---------------------------------------------- \n";
 
         int action;
@@ -428,7 +428,7 @@ signed main() {
             if (1<= action && action <= 3)
                 break;
 
-            cout << "Try again! enter 1 or 2 or 3.\n";
+            cout << "Try again! Enter 1 or 2 or 3.\n";
         }
 
         if (action == 3)
@@ -441,7 +441,7 @@ signed main() {
         cout << "Enter your role's number:\n";
         cout << "1.Customer\n";
         cout << "2.Manager\n";
-        cout << "3.System admin\n";
+        cout << "3.System Admin\n";
     
         int role;
     
@@ -451,7 +451,7 @@ signed main() {
             if (1 <= role && role <= 3)
                 break;
     
-            cout << "Try again! enter 1 or 2 or 3.\n";
+            cout << "Try again! Enter 1 or 2 or 3.\n";
         }
 
         system("cls");

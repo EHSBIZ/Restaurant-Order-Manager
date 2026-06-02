@@ -52,7 +52,7 @@ const vector <Item*>& Restaurant::getMenu() const {
 
 void Restaurant::displayMenu() {
     if (menu.empty()) {
-        cout << "Oops! menu is empty.\n";
+        cout << "Oops! Menu is empty.\n";
         return;
     }
 
@@ -88,7 +88,7 @@ void Restaurant::remMenuItem(int itemID) {
             return;
         }
 
-    cout << "Sorry! this item wasn't found.\n";
+    cout << "Sorry! This item wasn't found.\n";
 }
 
 void Restaurant::addOrder(Order* o) {
