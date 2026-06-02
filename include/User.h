@@ -24,9 +24,10 @@ class Customer : public User {
     private:
         vector <Item*> shoppingCart;
         vector <Order*> orderHistory;
+        DatabaseConnection* connect;
 
     public:
-        Customer(string n, int ID);
+        Customer(string n, int ID, DatabaseConnection* cn);
         ~Customer();
 
         void addToSC(Item* item);
@@ -42,9 +43,10 @@ class Customer : public User {
 class Manager : public User {
     private:
         Restaurant* myRest;
+        DatabaseConnection* connect;
 
     public:
-        Manager(string n, int ID, Restaurant* r);
+        Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn);
         void editRestaurantInfo(string i);
         void addToRestMenu(Item* item);
         void remFromRestMenu(int itemID);

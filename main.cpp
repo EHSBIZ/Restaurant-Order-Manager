@@ -78,6 +78,15 @@ int cnt_restaurant = 10000;
 signed main() {
     cout << "------WECLOME TO RESTAURANT MANAGER SYSTEM------\n";
 
+    DatabaseConnection db("../database/restaurant_manager.db");
+
+    if (!db.open()) {
+        cerr << "Can't connect to database!\n";
+        return 1;
+    }
+
+    createTables(db);
+
     int role;
     string name;
 
@@ -98,9 +107,46 @@ signed main() {
 
     if (role == 1) {
         cout << "Hello " << name << "! You have successfully logged in as customer!\n";
-        Customer customer(name, cnt_user++);
+        Customer customer(name, cnt_user++, &db);
 
-        // aval yek rest vase customer entekhab kon
+        RestaurantDAO restDAO(db);
+        vector <Restaurant*> rests = restDAO.getAllRestaurants();
+
+        cout << "----------RESTAURANTS LIST----------\n";
+        
+
+        if (rests.empty()) {
+            cout << "Oops! no restaurants available.\n";
+        }
+
+        else {
+            for (auto rest : rests) 
+                cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
+        }
+
+        cout << "------------------------------------\n";
+
+        int myRestID;
+        Restaurant* myRest = nullptr;
+        cout << "Now please enter ID of one restaurant: \n";
+
+        while (true) {
+            cin >> myRestID;
+    
+            for (auto rest : rests)
+                if (rest->getID() == myRestID) {
+                    myRest = rest;
+                    break;
+                }
+
+            if (myRest != nullptr)
+                break;
+
+            cout << "Invalid restaurant ID! try again\n";
+        }
+
+        cout << "\n-------" << myRest->getName() << " MENU-------\n";
+        myRest->displayMenu();
 
         cout << "--------ACTIONS--------\n";
         cout << "1.add item to shopping cart\n";
@@ -157,7 +203,7 @@ signed main() {
         //dar asl list rest ha biad manager az tosh entekhab kone
 
         Restaurant myRest(1001, "myRest", "Mashhad, Ahmadabad", 1, 35, "05176459872", "best!");
-        Manager manager(name, cnt_user++, &myRest);
+        Manager manager(name, cnt_user++, &myRest, &db);
 
         cout << "--------ACTIONS--------\n";
         cout << "1.edit restaurant info\n2.add to menu\n3.remove from menu\n4.get orders\n5.update order\n6.exit\n";
@@ -210,15 +256,6 @@ signed main() {
     }
     
     else {
-        DatabaseConnection db("../database/restaurant_manager.db");
-
-        if (!db.open()) {
-            cerr << "Can't connect to database!\n";
-            return 1;
-        }
-
-        createTables(db);
-
         cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
         SystemAdmin systemAdmin(name, cnt_user++, &db);
 

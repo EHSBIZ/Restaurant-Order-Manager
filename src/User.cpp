@@ -1,4 +1,5 @@
 #include "../include/User.h"
+#include "../include/itemDAO.h"
 #include "../include/Restaurant.h"
 
 User::User(string n, int ID) : name(n), userID(ID) {}
@@ -11,7 +12,7 @@ int User::getID() {
     return userID;
 }
 
-Customer::Customer(string n, int ID) : User(n, ID) {}
+Customer::Customer(string n, int ID, DatabaseConnection* cn) : User(n, ID), connect(cn) {}
 
 Customer::~Customer() {
     for (auto order : orderHistory)
@@ -105,8 +106,8 @@ void Customer::getOrderHistory() {
     }
 }
 
-Manager::Manager(string n, int ID, Restaurant* r) 
-: User(n, ID), myRest(r) {}
+Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 
+: User(n, ID), myRest(r), connect(cn) {}
 
 void Manager::editRestaurantInfo(string i) {
     myRest->setInfo(i);
@@ -114,6 +115,9 @@ void Manager::editRestaurantInfo(string i) {
 
 void Manager::addToRestMenu(Item* item) {
     myRest->addMenuItem(item);
+
+    ItemDAO itemDAO(*connect);
+    itemDAO.addItem(item, myRest->getID());
 }
 
 void Manager::remFromRestMenu(int itemID) {
