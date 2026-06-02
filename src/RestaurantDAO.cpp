@@ -7,7 +7,7 @@ bool RestaurantDAO::addRestaurant(const Restaurant& rest) {
     string sql = "INSERT INTO restaurants (name, address, status, prep_time, phone, info) "
                  "VALUES ('" + rest.getName() + "', '" + rest.getAddress() + "', " +
                 to_string(rest.getStatus()) + ", " + to_string(rest.getPrepTime()) +
-            ", '" + rest.getPhoneNumber() + "', '" + rest.getInfo() + "')';";
+            ", '" + rest.getPhoneNumber() + "', '" + rest.getInfo() + "');";
 
     return connect.execute(sql);
 }

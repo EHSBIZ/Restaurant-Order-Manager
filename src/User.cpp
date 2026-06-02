@@ -155,7 +155,7 @@ SystemAdmin::~SystemAdmin() {
     delete restDAO;
 }
 
-void SystemAdmin::addRestaurant() {
+void SystemAdmin::addRestaurant(int ID) {
     string name, address, phoneNumber, info;
     int prepTime;
 
@@ -172,9 +172,9 @@ void SystemAdmin::addRestaurant() {
     getline(cin, info);
 
     cout << "Enter preparaion time: \n";
-    cin >> prepTime; 
+    cin >> prepTime;
 
-    Restaurant newRest(0, name, address, 1, prepTime, phoneNumber, info);
+    Restaurant newRest(ID, name, address, 1, prepTime, phoneNumber, info);
 
     cout << (restDAO->addRestaurant(newRest) ? 
     "Restaurant added successfully!\n" : "Failed to add restaurant.\n");

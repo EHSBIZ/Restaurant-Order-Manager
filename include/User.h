@@ -64,7 +64,7 @@ class SystemAdmin : public User {
     public:
         SystemAdmin(string n, int ID, DatabaseConnection* cn);
         ~SystemAdmin();
-        void addRestaurant();
+        void addRestaurant(int ID);
         void changeRestStatus(int ID, bool s);
         void report();
 };

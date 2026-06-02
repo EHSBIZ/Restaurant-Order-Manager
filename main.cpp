@@ -71,14 +71,23 @@ void createTables(DatabaseConnection& db) {
     db.execute(createOrderItems);
 }
 
-int cnt_order = 10000;
-int cnt_user = 10000;
-int cnt_restaurant = 10000;
+Item* findItemByID(Restaurant* rest, int itemID) {
+    for (auto item : rest->getMenu())
+        if (item->getID() == itemID)
+            return item;
+
+    return nullptr;
+}
+
+int cnt_item = 10001;
+int cnt_user = 10001;
+int cnt_order = 10001;
+int cnt_restaurant = 10001;
 
 signed main() {
     cout << "------WECLOME TO RESTAURANT MANAGER SYSTEM------\n";
 
-    DatabaseConnection db("../database/restaurant_manager.db");
+    DatabaseConnection db("database/restaurant_manager.db");
 
     if (!db.open()) {
         cerr << "Can't connect to database!\n";
@@ -92,7 +101,7 @@ signed main() {
 
     cout << "Enter your name:\n";
 
-    cin >> name;
+    getline(cin, name);
 
     cout << "Enter a number for your role (1.Customer / 2.Manager / 3.System admin):\n";
 
@@ -117,6 +126,7 @@ signed main() {
 
         if (rests.empty()) {
             cout << "Oops! no restaurants available.\n";
+            return 0;
         }
 
         else {
@@ -159,7 +169,7 @@ signed main() {
         while (true) {
             cout << "so what do you want to do?:\n";
 
-            int action;
+            int action, itemID;
             cin >> action;
 
             while (action < 1 || action > 7) {
@@ -168,14 +178,13 @@ signed main() {
             }
 
             if (action == 1) {
-                // menu rest baz mishe
-
-                // customer.addToSC(&drink1);
+                cout << "Enter item id: \n";
+                cin >> itemID;
+                customer.addToSC(findItemByID(myRest, itemID));
             }
 
             else if (action == 2) {
                 cout << "Enter item id: \n";
-                int itemID;
                 cin >> itemID;
                 customer.removeFromSC(itemID);
             }
@@ -187,7 +196,7 @@ signed main() {
                 customer.clearSC();
 
             else if (action == 5) 
-                customer.finalizeOrder(&myRest);
+                customer.finalizeOrder(myRest);
 
             else if (action == 6)
                 customer.getOrderHistory();
@@ -200,10 +209,44 @@ signed main() {
     else if (role == 2) {
         cout << "Hello " << name << "! You have successfully logged in as manager!\n";
 
-        //dar asl list rest ha biad manager az tosh entekhab kone
+        RestaurantDAO restDAO(db);
+        vector <Restaurant*> rests = restDAO.getAllRestaurants();
 
-        Restaurant myRest(1001, "myRest", "Mashhad, Ahmadabad", 1, 35, "05176459872", "best!");
-        Manager manager(name, cnt_user++, &myRest, &db);
+        cout << "----------RESTAURANTS LIST----------\n";
+        
+
+        if (rests.empty()) {
+            cout << "Oops! no restaurants available.\n";
+            return 0;
+        }
+
+        else {
+            for (auto rest : rests) 
+                cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
+        }
+
+        cout << "------------------------------------\n";
+
+        int myRestID;
+        Restaurant* myRest = nullptr;
+        cout << "Now please enter ID of one restaurant: \n";
+
+        while (true) {
+            cin >> myRestID;
+    
+            for (auto rest : rests)
+                if (rest->getID() == myRestID) {
+                    myRest = rest;
+                    break;
+                }
+
+            if (myRest != nullptr)
+                break;
+
+            cout << "Invalid restaurant ID! try again\n";
+        }
+
+        Manager manager(name, cnt_user++, myRest, &db);
 
         cout << "--------ACTIONS--------\n";
         cout << "1.edit restaurant info\n2.add to menu\n3.remove from menu\n4.get orders\n5.update order\n6.exit\n";
@@ -212,7 +255,7 @@ signed main() {
             cout << "so what do you want to do?:\n";
 
             int action;
-            cin >> action;
+            cin >> action; 
 
             while (action < 1 || action > 6) {
                 cout << "Try again! enter from 1 to 6.\n";
@@ -222,14 +265,54 @@ signed main() {
             if (action == 1) {
                 cout << "Enter the new info for restaurant:\n";
                 string newinfo;
-                cin >> newinfo;
+                cin.ignore();
+                getline(cin, newinfo);
                 manager.editRestaurantInfo(newinfo);
             }
 
             else if (action == 2) {
-                // bia etelaat kole item ro begir baad ezafe bokon
+                string itemType, itemName, itemInfo;
+                double itemCost;
+                bool isAvailable;
 
-                // manager.addToRestMenu(&drink1);
+                cout << "Enter item's type (drink/food/else): \n";
+                cin >> itemType;
+
+                cout << "Enter " << itemType << "'s name: \n";
+                cin.ignore();
+                getline(cin, itemName);
+
+                cout << "Enter " << itemType << "'s cost: \n";
+                cin >> itemCost;
+
+                cout << "Enter " << itemType << "'s availablity: \n";
+                cin >> isAvailable;
+                
+                if (itemType == "food") {
+                    int foodPreTime;
+                    cout << "Enter food's preparing time: \n";
+                    cin >> foodPreTime;
+
+                    Food myFood(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, foodPreTime);
+                    
+                    manager.addToRestMenu(&myFood);
+                }
+                
+                else if (itemType == "drink") {
+                    int drinkVolume;
+                    cout << "Enter food's preparing time: \n";
+                    cin >> drinkVolume;
+                    
+                    Drink myDrink(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, drinkVolume);
+
+                    manager.addToRestMenu(&myDrink);
+                }
+                
+                else {
+                    Other myOther(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable);
+    
+                    manager.addToRestMenu(&myOther);
+                }
             }
 
             else if (action == 3)  {
@@ -274,7 +357,7 @@ signed main() {
             }
 
             if (action == 1) 
-                systemAdmin.addRestaurant();
+                systemAdmin.addRestaurant(cnt_restaurant++);
                 
             else if (action == 2) {
                 int id; bool status;
