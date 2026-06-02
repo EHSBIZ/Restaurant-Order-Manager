@@ -87,7 +87,7 @@ int cnt_restaurant = 10001;
 
 string name;
 
-void customerSection(DatabaseConnection db) {
+void customerSection(DatabaseConnection& db) {
     cout << "Hello " << name << "! You have successfully logged in as customer!\n";
     Customer customer(name, cnt_user++, &db);
 
@@ -137,11 +137,10 @@ void customerSection(DatabaseConnection db) {
         cout << "Oops! menu is empty.\n";
         return;
     }
-
-    system("cls");
-
     
     while (true) {
+        system("cls");
+        
         cout << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
         cout << " -----------------------------------\n";
@@ -197,18 +196,16 @@ void customerSection(DatabaseConnection db) {
 
         string s;
         cin >> s;
-        system("cls");
     }
 }
 
-void managerSection(DatabaseConnection db) {
+void managerSection(DatabaseConnection& db) {
     cout << "Hello " << name << "! You have successfully logged in as manager!\n";
 
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
 
-    cout << "----------RESTAURANTS LIST----------\n";
-    
+    cout << "\n----------- RESTAURANTS LIST -----------\n";
 
     if (rests.empty()) {
         cout << "Oops! no restaurants available.\n";
@@ -220,7 +217,7 @@ void managerSection(DatabaseConnection db) {
             cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
     }
 
-    cout << "------------------------------------\n";
+    cout << "----------------------------------------\n\n";
 
     int myRestID;
     Restaurant* myRest = nullptr;
@@ -242,12 +239,21 @@ void managerSection(DatabaseConnection db) {
     }
 
     Manager manager(name, cnt_user++, myRest, &db);
-
-    cout << "\n-----------ACTIONS-----------\n";
-    cout << "1.edit restaurant info\n2.add to menu\n3.remove from menu\n4.get orders\n5.update order\n6.exit\n";
     
     while (true) {
-        cout << "so what do you want to do?:\n";
+        system("cls");
+        cout << " ------------- ACTIONS ------------- \n";
+        cout << "| Enter your action's number:       |\n";
+        cout << " ----------------------------------- \n";
+        cout << "| 1.edit restaurant info            |\n";
+        cout << "| 2.add item to menu                |\n";
+        cout << "| 3.remove item from menu           |\n";
+        cout << "| 4.get orders                      |\n";
+        cout << "| 5.update order status             |\n";
+        cout << "| 6.exit                            |\n";
+        cout << " ----------------------------------- \n";
+        cout << "| after your action, type something |\n";
+        cout << " ----------------------------------- \n";
 
         int action;
         cin >> action; 
@@ -336,18 +342,27 @@ void managerSection(DatabaseConnection db) {
         else
             break;
 
+        string s;
+        cin >> s;
     }
 }
 
-void systemAdminSection(DatabaseConnection db) {
+void systemAdminSection(DatabaseConnection& db) {
     cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
         SystemAdmin systemAdmin(name, cnt_user++, &db);
-
-    cout << "-----------ACTIONS-----------\n";
-    cout << "1.add restaurant\n2.change restaurant status\n3.report of selling\n4.exit\n";
     
     while (true) {
-        cout << "so what do you want to do?:\n";
+        system("cls");
+        cout << " ------------- ACTIONS ------------- \n";
+        cout << "| Enter your action's number:       |\n";
+        cout << " ----------------------------------- \n";
+        cout << "| 1.add restaurant                  |\n";
+        cout << "| 2.change restaurant status        |\n";
+        cout << "| 3.report of selling               |\n";
+        cout << "| 4.exit                            |\n";
+        cout << " ----------------------------------- \n";
+        cout << "| after your action, type something |\n";
+        cout << " ----------------------------------- \n";
 
         int action;
         cin >> action;
@@ -377,6 +392,9 @@ void systemAdminSection(DatabaseConnection db) {
 
         else
             break;
+
+        string s;
+        cin >> s;
     }
 }
 
@@ -417,8 +435,8 @@ signed main() {
             return 0;
 
         cout << "Enter your name:\n";
-        cin.ignore();
-        getline(cin, name);
+        // cin.ignore();
+        cin >> name;
     
         cout << "Enter your role's number:\n";
         cout << "1.Customer\n";

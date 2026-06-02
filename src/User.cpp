@@ -213,7 +213,8 @@ void SystemAdmin::changeRestStatus(int ID, bool s) {
 void SystemAdmin::report() {
     auto rests = restDAO->getAllRestaurants();
 
-    cout << "--------Restaurants's Report--------\n";
+    cout << "======== Restaurants's Report ========\n";
+    
     cout << "Number of restaurants: " << rests.size() << "\n";
 
     int actives = 0;
@@ -221,16 +222,18 @@ void SystemAdmin::report() {
     for (auto rest : rests)
         actives += (rest->getStatus());
 
-    cout << "Active restaurants:" << actives << "\n";
-    cout << "Inactive restaurants:" << rests.size() - actives << "\n";
+    cout << "Active restaurants: " << actives << "\n";
+    cout << "Inactive restaurants: " << rests.size() - actives << "\n";
 
     for (auto rest : rests) 
         delete rest;
 
     double sales = restDAO->getTotalSales();
     int orders = restDAO->getTotalOrders();
+    cout << "======================================\n";
+    
+    cout << "\n=========== User Activity ============\n";
 
-    cout << "--------User Activity--------\n";
     
     auto userActivity = restDAO->getUserActivity();
     
@@ -246,5 +249,5 @@ void SystemAdmin::report() {
         cout << ' ' << rank++ << '.' << name << '-' << count << "orders\n";
     }
     
-    cout << "-----------------------------\n";
+    cout << "======================================\n";
 }

@@ -4,3 +4,9 @@ userDAO bezan
 system login in harfaro behtar kon
 
 *********debug hai mohem masalan id alaki nazane customer*******
+
+save shodan user ha va order ha (aslan be order ha dastrasi nadaram dakhel manager)
+
+vaziat rest baiad tasir begzare to omadan to list (active ya inactive)
+
+// kheili mohem nist vali esm ro cin kardam ne getline vase user
