@@ -17,6 +17,7 @@ class ItemDAO {
         bool updateItem(Item* item);
         bool deleteItem(int itemID);
         bool changeAvailability(int itemID, bool avai);
+        Item* getItemById(int itemID);
 };
 
 #endif

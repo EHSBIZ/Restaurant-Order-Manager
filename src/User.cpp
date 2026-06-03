@@ -69,6 +69,11 @@ void Customer::clearSC() {
 }
 
 void Customer::finalizeOrder(Restaurant* r) {
+    if (shoppingCart.empty()) {
+        cout << "Oops! Shopping Cart is empty, please add some items.\n";
+        return;
+    }
+
     Order* newOrder = new Order(this, r);
 
     for (auto item : shoppingCart)
@@ -96,9 +101,35 @@ void Customer::finalizeOrder(Restaurant* r) {
 }
 
 void Customer::getOrderHistory() {
+    OrderDAO orderDAO(*connect);
+    vector <Order*> dbOrders = orderDAO.getOrdersByCustomer(getID());
+
+    for (auto dbOrder : dbOrders) {
+        bool found = 0;
+
+        for (auto member : orderHistory)
+            if (member->getOrderID() == dbOrder->getOrderID()) {
+                found = 1;
+                break;
+            }
+
+        if (!found)
+            orderHistory.push_back(dbOrder);
+
+        else
+            delete dbOrder;
+    }
+
+    if (orderHistory.empty()) {
+        cout << "Oops! No orders found!\n";
+        return;
+    }
+
     int counter = 1;
 
-    cout << "-------- " << getName() << "'s order history --------\n";
+    cout << getName() << "'s order history: \n";
+    
+    cout << "=====================================\n";
 
     for(auto Order : orderHistory) {
         if (counter == 1)
@@ -111,8 +142,8 @@ void Customer::getOrderHistory() {
             cout << counter << "th order:\n";
 
         cout << "Order's status: " << Order->getStatus() << "\n";
-    
-        cout << "=======================================\n";
+        cout << "Order's ID: " << Order->getOrderID() << "\n";
+        cout << "- - - - - - - - - - - - - - - - - - -\n";
         
         for (auto item : Order->getItems()) {
             cout <<  "ID: " << item->getID() << "\n";
@@ -122,11 +153,11 @@ void Customer::getOrderHistory() {
             cout <<  "Type: " << item->getType() << "\n";
             cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
-            if (item->getID() == Order->getItems()[Order->getItems().size() - 1]->getID())
-                cout << "=======================================\n";
-            else
-                cout << "- - - - - - - - - - - - - - - - - - - -\n";
+            if (item->getID() != Order->getItems()[Order->getItems().size() - 1]->getID())
+                cout << "- - - - - - - - - - - - - - - - - - -\n";
         }
+
+        cout << "=====================================\n";
 
         counter++;
     }
@@ -151,15 +182,27 @@ void Manager::remFromRestMenu(int itemID) {
 }
 
 void Manager::getOrders() {
+    OrderDAO orderDAO(*connect);
+    vector <Order*> dbOrders = orderDAO.getOrdersByRestaurant(myRest->getID());
+
+    if (dbOrders.empty()) {
+        cout << "Oops! No orders found!\n";
+        return;
+    }
+
     cout << myRest->getName() << "'s restaurant orders:\n";
     cout << "------------------------------\n";
     
-    for (auto order : myRest->getOrders()) {
+    for (auto order : dbOrders) {
         cout << "Order ID: " << order->getOrderID() << "\n";
         cout << "Customer: " << order->getCustomer()->getName() << "\n";
         cout << "Status: " << order->getStatus() << "\n";
-        cout << "Number of items: " << order->getItems().size() << "\n";
         cout << "------------------------------\n";
+    }
+
+    for (auto order : dbOrders) {
+        delete order->getCustomer();
+        delete order;
     }
 }
 
@@ -230,7 +273,7 @@ void SystemAdmin::report() {
 
     double sales = restDAO->getTotalSales();
     int orders = restDAO->getTotalOrders();
-    cout << "======================================\n";
+    // cout << "======================================\n";
     
     cout << "\n=========== User Activity ============\n";
 
@@ -246,8 +289,8 @@ void SystemAdmin::report() {
         int rank = 1;
         
         for (auto& [name, count] : userActivity)
-        cout << ' ' << rank++ << '.' << name << '-' << count << "orders\n";
+        cout << ' ' << rank++ << '.' << name << ": " << count << " orders\n";
     }
     
-    cout << "======================================\n";
+    // cout << "======================================\n";
 }

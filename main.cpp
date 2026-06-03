@@ -334,10 +334,14 @@ void managerSection(DatabaseConnection& db, int userID) {
         manager.getOrders();
         
         else if (action == 5) {
-            cout << "Enter order id and new status: \n";
+            cout << "Enter order's id: \n";
             int orderID;
+            cin >> orderID;
+
+            cout << "Enter new status; \n";
             string newst;
-            cin >> orderID >> newst;
+            cin >> newst;
+
             manager.updateOrder(orderID, newst);
         }
 
@@ -359,7 +363,7 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
         cout << " ----------------------------------- \n";
         cout << "| 1.Add restaurant                  |\n";
         cout << "| 2.Change restaurant status        |\n";
-        cout << "| 3.Report of selling               |\n";
+        cout << "| 3.Report of system                |\n";
         cout << "| 4.Exit                            |\n";
         cout << " ----------------------------------- \n";
 

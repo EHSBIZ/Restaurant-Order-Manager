@@ -24,6 +24,7 @@ class Customer : public User {
         vector <Item*> shoppingCart;
         vector <Order*> orderHistory;
         DatabaseConnection* connect;
+        int userID;
 
     public:
         Customer(string n, int ID, DatabaseConnection* cn);
@@ -36,7 +37,6 @@ class Customer : public User {
         
         void finalizeOrder(Restaurant* r);
         void getOrderHistory();
-
 };
 
 class Manager : public User {

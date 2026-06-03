@@ -83,3 +83,35 @@ bool ItemDAO::changeAvailability(int itemID, bool available) {
 
     return connect.execute(sql);
 }
+
+Item* ItemDAO::getItemById(int itemID) {
+    string sql = "SELECT * FROM items WHERE id = " + to_string(itemID) + ";";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+    Item* item = nullptr;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        int id = sqlite3_column_int(stmt, 0);
+        string name = (const char*)sqlite3_column_text(stmt, 2);
+        string info = (const char*)sqlite3_column_text(stmt, 3);
+        double cost = sqlite3_column_double(stmt, 4);
+        string type = (const char*)sqlite3_column_text(stmt, 5);
+        bool available = sqlite3_column_int(stmt, 6);
+        int prepTime = sqlite3_column_int(stmt, 7);
+        int volume = sqlite3_column_int(stmt, 8);
+
+        if (type == "food")
+            item = new Food(id, name, info, cost, type, available, prepTime);
+
+        else if (type == "drink")
+            item = new Drink(id, name, info, cost, type, available, volume);
+
+        else 
+            item = new Other(id, name, info, cost, type, available);
+    }
+
+    sqlite3_finalize(stmt);
+
+    return item;
+}

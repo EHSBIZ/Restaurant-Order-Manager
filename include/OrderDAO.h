@@ -22,6 +22,8 @@ class OrderDAO {
         bool deleteOrder(int orderID);
         bool updateOrderStatus(int ID, string& s);
         bool saveOrderItem(int orderID, int itemID, int count, double price);
+
+        vector <pair<int, int>> getOrderItems(int orderID);
 };
 
 #endif

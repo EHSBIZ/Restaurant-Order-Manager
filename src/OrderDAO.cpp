@@ -1,6 +1,7 @@
 #include "../include/DatabaseConnection.h"
 #include "../include/Restaurant.h"
 #include "../include/OrderDAO.h"
+#include "../include/ItemDAO.h"
 #include "../include/User.h"
 #include <sqlite3.h>
 
@@ -40,11 +41,11 @@ Order* OrderDAO::getOrder(int orderID) {
 
     if (sqlite3_step(stmt) == SQLITE_ROW) {
         int ID = sqlite3_column_int(stmt, 0);
-        int customerID = sqlite3_column_int(stmt, 1);
-        int restaurantID = sqlite3_column_int(stmt, 2);
+        // int customerID = sqlite3_column_int(stmt, 1);
+        // int restaurantID = sqlite3_column_int(stmt, 2);
         string status = (const char*)sqlite3_column_text(stmt, 3);
-        string date = (const char*)sqlite3_column_text(stmt, 4);
-        double totalCost = sqlite3_column_double(stmt, 5);
+        // string date = (const char*)sqlite3_column_text(stmt, 4);
+        // double totalCost = sqlite3_column_double(stmt, 5);
 
         order = new Order(nullptr, nullptr);
         order->setOrderID(ID);
@@ -57,20 +58,20 @@ Order* OrderDAO::getOrder(int orderID) {
 
 vector <Order*> OrderDAO::getOrdersByRestaurant(int restID) {
     vector <Order*> orders;
-    string sql = "SELECT * FROM orders WHERE restaurant_id = " + to_string(restID) + ";";
+    string sql = "SELECT o.id, o.status, u.name "
+                 "FROM orders o JOIN users u ON o.customer_id = u.id "
+                 "WHERE o.restaurant_id = " + to_string(restID) + ";";
 
     sqlite3_stmt* stmt;
-
     sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         int ID = sqlite3_column_int(stmt, 0);
-        int customerID = sqlite3_column_int(stmt, 1);
-        string status = (const char*)sqlite3_column_text(stmt, 3);
-        string date = (const char*)sqlite3_column_text(stmt, 4);
-        double totalCost = sqlite3_column_double(stmt, 5);
+        string status = (const char*)sqlite3_column_text(stmt, 1);
+        string name = (const char*)sqlite3_column_text(stmt, 2);
 
-        Order* order = new Order(nullptr, nullptr);
+        Customer* customer = new Customer(name, -1, nullptr);
+        Order* order = new Order(customer, nullptr);
         order->setOrderID(ID);
         order->setStatus(status);
         orders.push_back(order);
@@ -92,14 +93,43 @@ vector <Order*> OrderDAO::getOrdersByCustomer(int customerID) {
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         int orderID = sqlite3_column_int(stmt, 0);
-        int restaurantID = sqlite3_column_int(stmt, 1);
         string status = (const char*)sqlite3_column_text(stmt, 2);
-        string orderDate = (const char*)sqlite3_column_text(stmt, 3);
-        double totalCost = sqlite3_column_double(stmt, 4);
 
         Order* order = new Order(nullptr, nullptr);
         order->setOrderID(orderID);
         order->setStatus(status);
+
+        string itemSql = "SELECT i.id, i.name, i.info, i.cost, i.type, i.is_available, "
+                         "i.food_prep_time, i.drink_volume "
+                         "FROM order_items oi JOIN items i ON oi.item_id = i.id "
+                         "WHERE oi.order_id = " + to_string(orderID) + ";";
+
+        sqlite3_stmt* itemStmt;
+        sqlite3_prepare_v2(connect.getDatabase(), itemSql.c_str(), -1, &itemStmt, nullptr);
+
+        while (sqlite3_step(itemStmt) == SQLITE_ROW) {
+                int iid = sqlite3_column_int(itemStmt, 0);
+                string iname = (const char*)sqlite3_column_text(itemStmt, 1);
+                string iinfo = (const char*)sqlite3_column_text(itemStmt, 2);
+                double icost = sqlite3_column_double(itemStmt, 3);
+                string itype = (const char*)sqlite3_column_text(itemStmt, 4);
+                int iavail = sqlite3_column_int(itemStmt, 5);
+                int prepTime = sqlite3_column_int(itemStmt, 6);
+                int volume = sqlite3_column_int(itemStmt, 7);
+
+                Item* item = nullptr;
+
+                if (itype == "food")
+                    item = new Food(iid, iname, iinfo, icost, itype, iavail, prepTime);
+                else if (itype == "drink")
+                    item = new Drink(iid, iname, iinfo, icost, itype, iavail, volume);
+                else
+                    item = new Other(iid, iname, iinfo, icost, itype, iavail);
+
+                order->addItem(item);
+            }
+
+        sqlite3_finalize(itemStmt);
         orders.push_back(order);
     }
 
@@ -128,4 +158,22 @@ bool OrderDAO::saveOrderItem(int orderID, int ItemID, int count, double price) {
                  to_string(price) + ");";
 
     return connect.execute(sql);
+}
+
+vector <pair<int, int>> OrderDAO::getOrderItems(int orderID) {
+    vector <pair<int, int>> items;
+
+    string sql = "SELECT item_id, quantity FROM order_items WHERE order_id = " + to_string(orderID) + ";";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        int itemID = sqlite3_column_int(stmt, 0);
+        int quantity = sqlite3_column_int(stmt, 1);
+        items.push_back({itemID, quantity});
+    }
+
+    sqlite3_finalize(stmt);
+    return items;
 }
