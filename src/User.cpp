@@ -3,6 +3,21 @@
 #include "../include/OrderDAO.h"
 #include "../include/Restaurant.h"
 
+int getValInt() {
+    int value;
+
+    while (true) {
+        cin >> value;
+
+        if (!cin.fail()) 
+            return value;
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid input! Please enter a number.\n";
+    }
+}
+
 User::User(string n, int ID) : name(n), userID(ID) {}
 
 string User::getName() {
@@ -207,7 +222,9 @@ void Manager::getOrders() {
 }
 
 void Manager::updateOrder(int orderID, string s) {
-    myRest->setOrderStatus(orderID, s);
+    OrderDAO orderDAO(*connect);
+    orderDAO.updateOrderStatus(orderID, s);
+    // myRest->setOrderStatus(orderID, s);
 }
 
 Restaurant* Manager::getRestaurant() const {
@@ -228,19 +245,21 @@ void SystemAdmin::addRestaurant(int ID) {
     int prepTime;
 
     cout << "Enter restaurant name: \n";
-    cin >> name; cin.ignore();
+    // cin >> name; cin.ignore();
+    getline(cin, name);
 
     cout << "Enter address: \n";
     getline(cin, address);
 
     cout << "Enter phone number: \n";
-    cin >> phoneNumber; cin.ignore();
+    // cin >> phoneNumber; cin.ignore();
+    getline(cin, phoneNumber);
 
     cout << "Enter information: \n";
     getline(cin, info);
 
     cout << "Enter preparaion time: \n";
-    cin >> prepTime;
+    prepTime = getValInt();
 
     Restaurant newRest(ID, name, address, 1, prepTime, phoneNumber, info);
 

@@ -87,6 +87,36 @@ void waitForEnter() {
     cin.get();
 }
 
+int getValidInt() {
+    int value;
+
+    while (true) {
+        cin >> value;
+
+        if (!cin.fail()) 
+            return value;
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid input! Please enter a number.\n";
+    }
+}
+
+double getValidDouble() {
+    double value;
+    
+    while (true) {
+        cin >> value;
+    
+        if (!cin.fail()) 
+            return value;
+    
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid input! Please enter a number.\n";
+    }
+}
+
 int cnt_item = 10001;
 int cnt_user = 10001;
 int cnt_order = 10001;
@@ -120,7 +150,7 @@ void customerSection(DatabaseConnection& db, int userID) {
     cout << "Now please enter ID of one restaurant: \n";
 
     while (true) {
-        cin >> myRestID;
+        myRestID = getValidInt();
 
         for (auto rest : rests)
             if (rest->getID() == myRestID) {
@@ -141,7 +171,8 @@ void customerSection(DatabaseConnection& db, int userID) {
         myRest->addMenuItem(item);
 
     if(myRest->getMenu().empty()) {
-        cout << "Oops! Menu is empty.\n";
+        cout << "Oops! Menu is empty, please choose another one restaurant.\n";
+        waitForEnter();
         return;
     }
     
@@ -162,11 +193,11 @@ void customerSection(DatabaseConnection& db, int userID) {
         cout << " -----------------------------------\n";
 
         int action, itemID;
-        cin >> action;
+        action = getValidInt();
 
         while (action < 1 || action > 8) {
             cout << "Try again! Enter from 1 to 8.\n";
-            cin >> action;
+            action = getValidInt();
         }
 
         if (action == 1) 
@@ -174,13 +205,20 @@ void customerSection(DatabaseConnection& db, int userID) {
 
         else if (action == 2) {
             cout << "Enter item id: \n";
-            cin >> itemID;
-            customer.addToSC(findItemByID(myRest, itemID));
+            itemID = getValidInt();
+
+            Item* found = findItemByID(myRest, itemID);
+
+            if (found == nullptr) 
+                cout << "Oops! Ther is no item with this id.";
+
+            else
+                customer.addToSC(found);
         }
 
         else if (action == 3) {
             cout << "Enter item id: \n";
-            cin >> itemID;
+            itemID = getValidInt();
             customer.removeFromSC(itemID);
         }
 
@@ -228,7 +266,7 @@ void managerSection(DatabaseConnection& db, int userID) {
     cout << "Now please enter ID of one restaurant: \n";
 
     while (true) {
-        cin >> myRestID;
+        myRestID = getValidInt();
 
         for (auto rest : rests)
             if (rest->getID() == myRestID) {
@@ -258,17 +296,17 @@ void managerSection(DatabaseConnection& db, int userID) {
         cout << " ----------------------------------- \n";
 
         int action;
-        cin >> action; 
+        action = getValidInt(); 
 
         while (action < 1 || action > 6) {
             cout << "Try again! Enter from 1 to 6.\n";
-            cin >> action;
+            action = getValidInt();
         }
 
         if (action == 1) {
             cout << "Enter the new info for restaurant:\n";
             string newinfo;
-            cin.ignore();
+            cin.clear();
             getline(cin, newinfo);
             manager.editRestaurantInfo(newinfo);
         }
@@ -289,15 +327,15 @@ void managerSection(DatabaseConnection& db, int userID) {
             getline(cin, itemInfo);
 
             cout << "Enter " << itemType << "'s cost: \n";
-            cin >> itemCost;
+            itemCost = getValidDouble();
 
             cout << "Enter " << itemType << "'s availablity: \n";
-            cin >> isAvailable;
+            isAvailable = getValidInt();
             
             if (itemType == "food") {
                 int foodPreTime;
                 cout << "Enter food's preparing time: \n";
-                cin >> foodPreTime;
+                foodPreTime = getValidInt();
 
                 Food* myFood = new Food(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, foodPreTime);
                 
@@ -307,7 +345,7 @@ void managerSection(DatabaseConnection& db, int userID) {
             else if (itemType == "drink") {
                 int drinkVolume;
                 cout << "Enter food's preparing time: \n";
-                cin >> drinkVolume;
+                drinkVolume = getValidInt();
                 
                 Drink* myDrink = new Drink(cnt_item++, itemName, itemInfo, itemCost, itemType, isAvailable, drinkVolume);
 
@@ -326,7 +364,7 @@ void managerSection(DatabaseConnection& db, int userID) {
         else if (action == 3)  {
             cout << "Enter item id: \n";
             int itemID;
-            cin >> itemID;
+            itemID = getValidInt();
             manager.remFromRestMenu(itemID);
         }
         
@@ -336,7 +374,7 @@ void managerSection(DatabaseConnection& db, int userID) {
         else if (action == 5) {
             cout << "Enter order's id: \n";
             int orderID;
-            cin >> orderID;
+            orderID = getValidInt();
 
             cout << "Enter new status; \n";
             string newst;
@@ -368,11 +406,11 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
         cout << " ----------------------------------- \n";
 
         int action;
-        cin >> action;
+        action = getValidInt();
 
         while (action < 1 || action > 4) {
             cout << "Try again! Enter from 1 to 4.\n";
-            cin >> action;
+            action = getValidInt();
         }
 
         if (action == 1) 
@@ -382,10 +420,10 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
             int id; bool status;
 
             cout << "Enter the id:\n";
-            cin >> id;
+            id = getValidInt();
 
             cout << "Enter the status (1 for active and 0 for inactive):\n";
-            cin >> status;
+            status = getValidInt();
 
             systemAdmin.changeRestStatus(id, status);
         }
@@ -425,7 +463,7 @@ signed main() {
         int action;
         
         while (true) {
-            cin >> action;
+            action = getValidInt();
 
             if (1<= action && action <= 3)
                 break;
@@ -456,7 +494,7 @@ signed main() {
             userID = userDAO.getUserByName(name);
             userRole = userDAO.getUserRole(name);
 
-            cout << "Welcome back " << name << "!\n";
+            cout << "\nWelcome back " << name << "!\n";
             waitForEnter();
         }
 
@@ -475,7 +513,7 @@ signed main() {
             int role;
 
             while (true) {
-                cin >> role;
+                role = getValidInt();
         
                 if (1 <= role && role <= 3)
                     break;
