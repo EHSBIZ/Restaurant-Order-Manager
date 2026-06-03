@@ -7,7 +7,6 @@ using namespace std;
 #include "RestaurantDAO.h"
 #include "DatabaseConnection.h"
 
-
 class User {
     private:
         string name;

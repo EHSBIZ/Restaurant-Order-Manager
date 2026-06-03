@@ -1,4 +1,4 @@
-#include "../include/itemDAO.h"
+#include "../include/ItemDAO.h"
 #include <sqlite3.h>
 
 ItemDAO::ItemDAO(DatabaseConnection& cn) : connect(cn) {}

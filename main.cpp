@@ -4,6 +4,7 @@
 #include                             "include/User.h"
 #include                            "include/Order.h"
 #include                          "include/ItemDAO.h"
+#include                          "include/UserDAO.h"
 #include                       "include/Restaurant.h"
 #include               "include/DatabaseConnection.h"
 using                                  namespace std;
@@ -80,6 +81,12 @@ Item* findItemByID(Restaurant* rest, int itemID) {
     return nullptr;
 }
 
+void waitForEnter() {
+    cout << "\nPress Enter to continue...";
+    cin.ignore();
+    cin.get();
+}
+
 int cnt_item = 10001;
 int cnt_user = 10001;
 int cnt_order = 10001;
@@ -87,9 +94,9 @@ int cnt_restaurant = 10001;
 
 string name;
 
-void customerSection(DatabaseConnection& db) {
+void customerSection(DatabaseConnection& db, int userID) {
     cout << "Hello " << name << "! You have successfully logged in as customer!\n";
-    Customer customer(name, cnt_user++, &db);
+    Customer customer(name, userID, &db);
 
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
@@ -153,8 +160,6 @@ void customerSection(DatabaseConnection& db) {
         cout << "| 7.Get order history               |\n";
         cout << "| 8.Exit                            |\n";
         cout << " -----------------------------------\n";
-        cout << "| After your action, type something |\n";
-        cout << " -----------------------------------\n";
 
         int action, itemID;
         cin >> action;
@@ -194,12 +199,11 @@ void customerSection(DatabaseConnection& db) {
         else
             break;
 
-        string s;
-        cin >> s;
+        waitForEnter();
     }
 }
 
-void managerSection(DatabaseConnection& db) {
+void managerSection(DatabaseConnection& db, int userID) {
     cout << "Hello " << name << "! You have successfully logged in as manager!\n";
 
     RestaurantDAO restDAO(db);
@@ -238,7 +242,7 @@ void managerSection(DatabaseConnection& db) {
         cout << "Invalid restaurant ID! try again\n";
     }
 
-    Manager manager(name, cnt_user++, myRest, &db);
+    Manager manager(name, userID, myRest, &db);
     
     while (true) {
         system("cls");
@@ -251,8 +255,6 @@ void managerSection(DatabaseConnection& db) {
         cout << "| 4.Get orders                      |\n";
         cout << "| 5.Update order status             |\n";
         cout << "| 6.Exit                            |\n";
-        cout << " ----------------------------------- \n";
-        cout << "| After your action, type something |\n";
         cout << " ----------------------------------- \n";
 
         int action;
@@ -342,14 +344,13 @@ void managerSection(DatabaseConnection& db) {
         else
             break;
 
-        string s;
-        cin >> s;
+        waitForEnter();
     }
 }
 
-void systemAdminSection(DatabaseConnection& db) {
+void systemAdminSection(DatabaseConnection& db, int userID) {
     cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
-        SystemAdmin systemAdmin(name, cnt_user++, &db);
+        SystemAdmin systemAdmin(name, userID, &db);
     
     while (true) {
         system("cls");
@@ -360,8 +361,6 @@ void systemAdminSection(DatabaseConnection& db) {
         cout << "| 2.Change restaurant status        |\n";
         cout << "| 3.Report of selling               |\n";
         cout << "| 4.Exit                            |\n";
-        cout << " ----------------------------------- \n";
-        cout << "| After your action, type something |\n";
         cout << " ----------------------------------- \n";
 
         int action;
@@ -393,8 +392,7 @@ void systemAdminSection(DatabaseConnection& db) {
         else
             break;
 
-        string s;
-        cin >> s;
+        waitForEnter();
     }
 }
 
@@ -437,33 +435,75 @@ signed main() {
         cout << "Enter your name:\n";
         // cin.ignore();
         cin >> name;
-    
-        cout << "Enter your role's number:\n";
-        cout << "1.Customer\n";
-        cout << "2.Manager\n";
-        cout << "3.System Admin\n";
-    
-        int role;
-    
-        while (true) {
-            cin >> role;
-    
-            if (1 <= role && role <= 3)
-                break;
-    
-            cout << "Try again! Enter 1 or 2 or 3.\n";
+
+        UserDAO userDAO(db);
+        int userID = -1;
+        string userRole;
+
+        if (action == 1) {
+            if (!userDAO.userExists(name)) {
+                cout << "User not found! Please Sign Up first.\n";
+                cout << "Press Enter to continue...";
+                cin.ignore();
+                cin.get();
+                continue;
+            }
+
+            userID = userDAO.getUserByName(name);
+            userRole = userDAO.getUserRole(name);
+
+            cout << "Welcome back " << name << "!\n";
+            waitForEnter();
+        }
+
+        else if (action == 2) {
+            if (userDAO.userExists(name)) {
+                cout << "User already exists! Please Sign In.\n";
+                waitForEnter();
+                continue;
+            }
+
+            cout << "Enter your role's for sign up:\n";
+            cout << "1.Customer\n";
+            cout << "2.Manager\n";
+            cout << "3.System Admin\n";
+
+            int role;
+
+            while (true) {
+                cin >> role;
+        
+                if (1 <= role && role <= 3)
+                    break;
+        
+                cout << "Try again! Enter 1 or 2 or 3.\n";
+            }
+
+            User newUser(name, cnt_user++);
+
+            userRole = (role == 1 ? "customer" : (role == 2 ? "manager" : "admin"));
+
+            if (userDAO.addUser(&newUser, userRole)) {
+                cout << "User registered successfully!\n";
+                userID = userDAO.getUserByName(name);
+            }
+
+            else {
+                cout << "Registration failed!\n";
+                continue;
+            }
         }
 
         system("cls");
     
-        if (role == 1) 
-            customerSection(db);
+        if (userRole == "customer") 
+            customerSection(db, userID);
         
-        else if (role == 2) 
-            managerSection(db);
+        else if (userRole == "manager") 
+            managerSection(db, userID);
         
         else 
-            systemAdminSection(db);
+            systemAdminSection(db, userID);
     }
 
 
