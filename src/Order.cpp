@@ -1,8 +1,8 @@
 #include "../include/Restaurant.h"
+#include "../include/Color.h"
 #include "../include/Order.h"
 #include "../include/User.h"
 #include "../include/Item.h"
-
 
 Order::Order(Customer* c, Restaurant* r) : customer(c), restaurant(r), totalCost(0) {}
 
@@ -22,12 +22,12 @@ void Order::remItem(int itemID) {
     for (int i = 0; i < items.size(); ++i) 
         if (items[i]->getID() == itemID) {
             totalCost -= items[i]->getCost();
-            cout << items[i]->getName() << " has been deleted from order.\n";
+            cout << Color::GREEN << items[i]->getName() << " has been deleted from order.\n" << Color::RESET;
             items.erase(items.begin() + i);
             return;
         }
 
-    cout << "Sorry! This item wasn't found.\n";
+    cout << Color::RED << "Sorry! This item wasn't found.\n" << Color::RESET;
 }
 
 void Order::clearItems() {
@@ -67,7 +67,7 @@ Restaurant* Order::getRestaurant() {
 }
 
 void Order::display() {
-    cout << "\n" << customer->getName() << "'s order: \n";
+    cout << Color::BLUE << "\n" << customer->getName() << "'s order: \n";
     cout << "=======================================\n";
     
     for (auto item : items) {
@@ -81,6 +81,6 @@ void Order::display() {
         if (item->getID() == items[items.size() - 1]->getID())
             cout << "=======================================\n";
         else
-            cout << "- - - - - - - - - - - - - - - - - - - -\n";
+            cout << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
     }
 }

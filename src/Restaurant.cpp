@@ -1,5 +1,6 @@
 #include "../include/Restaurant.h"
 #include "../include/Order.h"
+#include "../include/Color.h"
 
 Restaurant::Restaurant(int id, string n, string ad, bool st, int pt, string pn, string inf) 
 : restaurantID(id), restaurantName(n), restaurantAddress(ad), restaurantStatus(st),
@@ -56,11 +57,11 @@ void Restaurant::displayMenu() {
         return;
     }
 
-    cout << "\n" << restaurantName << "'s menu: \n";
+    cout << Color::BLUE << "\n" << restaurantName << "'s menu: \n";
     cout << "=======================================\n";
     
     for (auto item : menu) {
-        cout <<  "ID: " << item->getID() << "\n";
+        cout <<  Color::BLUE << "ID: " << item->getID() << "\n";
         cout <<  "Name: " << item->getName() << "\n";
         cout <<  "Info: " << item->getInfo() << "\n";
         cout <<  "Cost: " << item->getCost() << "\n";
@@ -68,9 +69,9 @@ void Restaurant::displayMenu() {
         cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
         if (item->getID() == menu[menu.size() - 1]->getID())
-            cout << "=======================================\n";
+            cout << "=======================================\n" << Color::RESET;
         else
-            cout << "- - - - - - - - - - - - - - - - - - - -\n";
+            cout << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
     }
 }
 
@@ -82,13 +83,14 @@ void Restaurant::remMenuItem(int itemID) {
 
     for (int i = 0; i < menu.size(); ++i)
         if (menu[i]->getID() == itemID) {
-            cout << menu[i]->getName() << " has been deleted from menu.\n";
+            cout << Color::GREEN << menu[i]->getName() 
+            << " has been deleted from menu.\n" << Color::RESET;
             delete menu[i];
             menu.erase(menu.begin() + i);
             return;
         }
 
-    cout << "Sorry! This item wasn't found.\n";
+    cout << Color::RED << "Sorry! This item wasn't found.\n" << Color::RESET;
 }
 
 void Restaurant::addOrder(Order* o) {
@@ -106,5 +108,5 @@ void Restaurant::setOrderStatus(int oid, string s) {
             return;
         }
 
-    cout << "Order not found!\n";
+    cout << Color::RED << "Order not found!\n" << Color::RESET;
 }

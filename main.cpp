@@ -1,8 +1,10 @@
 /*               In The Name Of God                */
+#include                                  <windows.h>
 #include                              <bits/stdc++.h>
 #include                             "include/Item.h"
 #include                             "include/User.h"
 #include                            "include/Order.h"
+#include                            "include/Color.h"
 #include                          "include/ItemDAO.h"
 #include                          "include/UserDAO.h"
 #include                       "include/Restaurant.h"
@@ -82,7 +84,7 @@ Item* findItemByID(Restaurant* rest, int itemID) {
 }
 
 void waitForEnter() {
-    cout << "\nPress Enter to continue...";
+    cout << Color::BLUE << "\nPress Enter to continue..." << Color::RESET;
     cin.ignore();
     cin.get();
 }
@@ -98,7 +100,7 @@ int getValidInt() {
 
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid input! Please enter a number.\n";
+        cout << Color::RED << "Invalid input! Please enter a number.\n" << Color::RESET;
     }
 }
 
@@ -113,7 +115,7 @@ double getValidDouble() {
     
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid input! Please enter a number.\n";
+        cout << Color::RED << "Invalid input! Please enter a number.\n" << Color::RESET;
     }
 }
 
@@ -125,29 +127,29 @@ int cnt_restaurant = 10001;
 string name;
 
 void customerSection(DatabaseConnection& db, int userID) {
-    cout << "Hello " << name << "! You have successfully logged in as customer!\n";
+    cout << Color::GREEN << "Hello " << name << 
+    "! You have successfully logged in as customer!\n" << Color::RESET;
     Customer customer(name, userID, &db);
 
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
 
-    cout << "\n----------- RESTAURANTS LIST -----------\n";
-
     if (rests.empty()) {
-        cout << "Oops! Restaurants list is empty.\n";
+        cout << Color::RED << "\nOops! Restaurants list is empty.\n" << Color::RESET;
+        waitForEnter();
         return;
     }
 
-    else {
-        for (auto rest : rests) 
-            cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
-    }
+    cout << Color::YELLOW << "\n----------- RESTAURANTS LIST -----------\n";
 
-    cout << "----------------------------------------\n\n";
+    for (auto rest : rests) 
+        cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
+
+    cout << "----------------------------------------\n\n" << Color::RESET;
 
     int myRestID;
     Restaurant* myRest = nullptr;
-    cout << "Now please enter ID of one restaurant: \n";
+    cout << Color::BLUE << "Now please enter ID of one restaurant: \n" << Color::RESET;
 
     while (true) {
         myRestID = getValidInt();
@@ -161,7 +163,7 @@ void customerSection(DatabaseConnection& db, int userID) {
         if (myRest != nullptr)
             break;
 
-        cout << "Invalid restaurant ID! Try again\n";
+        cout << Color::RED << "Invalid restaurant ID! Try again\n" << Color::RESET;
     }
 
     ItemDAO itemDAO(db);
@@ -171,7 +173,7 @@ void customerSection(DatabaseConnection& db, int userID) {
         myRest->addMenuItem(item);
 
     if(myRest->getMenu().empty()) {
-        cout << "\nOops! Menu is empty, please choose another one restaurant.\n";
+        cout << Color::RED << "\nOops! Menu is empty, please choose another one restaurant.\n" << Color::RESET;
         waitForEnter();
         return;
     }
@@ -179,9 +181,10 @@ void customerSection(DatabaseConnection& db, int userID) {
     while (true) {
         system("cls");
         
-        cout << " ------------- ACTIONS ------------- \n";
+        cout << Color::YELLOW 
+             << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
-        cout << " -----------------------------------\n";
+        cout << " ----------------------------------- \n";
         cout << "| 1.Show restaurant's menu          |\n";
         cout << "| 2.Add item to shopping cart       |\n";
         cout << "| 3.Remove item from shopping cart  |\n";
@@ -190,13 +193,14 @@ void customerSection(DatabaseConnection& db, int userID) {
         cout << "| 6.Finalize order                  |\n";
         cout << "| 7.Get order history               |\n";
         cout << "| 8.Exit                            |\n";
-        cout << " -----------------------------------\n";
+        cout << " ----------------------------------- \n" 
+             << Color::RESET;
 
         int action, itemID;
         action = getValidInt();
 
         while (action < 1 || action > 8) {
-            cout << "Try again! Enter from 1 to 8.\n";
+            cout << Color::RED << "Try again! Enter from 1 to 8.\n" << Color::RESET;
             action = getValidInt();
         }
 
@@ -204,20 +208,20 @@ void customerSection(DatabaseConnection& db, int userID) {
             myRest->displayMenu();
 
         else if (action == 2) {
-            cout << "Enter item id: \n";
+            cout << Color::BLUE << "Enter item id: \n" << Color::RESET;
             itemID = getValidInt();
 
             Item* found = findItemByID(myRest, itemID);
 
             if (found == nullptr) 
-                cout << "Oops! Ther is no item with this id.";
+                cout << Color::RED << "Oops! There is no item with this id." << Color::RESET;
 
             else
                 customer.addToSC(found);
         }
 
         else if (action == 3) {
-            cout << "Enter item id: \n";
+            cout << Color::BLUE << "Enter item id: \n" << Color::RESET;
             itemID = getValidInt();
             customer.removeFromSC(itemID);
         }
@@ -242,28 +246,29 @@ void customerSection(DatabaseConnection& db, int userID) {
 }
 
 void managerSection(DatabaseConnection& db, int userID) {
-    cout << "Hello " << name << "! You have successfully logged in as manager!\n";
+    cout << Color::GREEN << "Hello " << name << 
+    "! You have successfully logged in as manager!\n" << Color::RESET;
 
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
 
-    cout << "\n----------- RESTAURANTS LIST -----------\n";
-
     if (rests.empty()) {
-        cout << "Oops! Restaurants list is empty.\n";
+        cout << Color::RED << "Oops! Restaurants list is empty.\n" << Color::RESET;
+        waitForEnter();
         return;
     }
 
-    else {
-        for (auto rest : rests) 
-            cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
-    }
+    cout << Color::YELLOW << "\n----------- RESTAURANTS LIST -----------\n";
 
-    cout << "----------------------------------------\n\n";
+    for (auto rest : rests) 
+        cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
+
+
+    cout << "----------------------------------------\n\n" << Color::RESET;
 
     int myRestID;
     Restaurant* myRest = nullptr;
-    cout << "Now please enter ID of one restaurant: \n";
+    cout << Color::BLUE << "Now please enter ID of one restaurant: \n" << Color::RESET;
 
     while (true) {
         myRestID = getValidInt();
@@ -277,14 +282,15 @@ void managerSection(DatabaseConnection& db, int userID) {
         if (myRest != nullptr)
             break;
 
-        cout << "Invalid restaurant ID! try again\n";
+        cout << Color::RED << "Invalid restaurant ID! try again\n" << Color::RESET;
     }
 
     Manager manager(name, userID, myRest, &db);
     
     while (true) {
         system("cls");
-        cout << " ------------- ACTIONS ------------- \n";
+        cout << Color::YELLOW 
+             << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
         cout << " ----------------------------------- \n";
         cout << "| 1.Edit restaurant info            |\n";
@@ -293,18 +299,19 @@ void managerSection(DatabaseConnection& db, int userID) {
         cout << "| 4.Get orders                      |\n";
         cout << "| 5.Update order status             |\n";
         cout << "| 6.Exit                            |\n";
-        cout << " ----------------------------------- \n";
+        cout << " ----------------------------------- \n" 
+             << Color::RESET;
 
         int action;
         action = getValidInt(); 
 
         while (action < 1 || action > 6) {
-            cout << "Try again! Enter from 1 to 6.\n";
+            cout << Color::RED << "Try again! Enter from 1 to 6.\n" << Color::RESET;
             action = getValidInt();
         }
 
         if (action == 1) {
-            cout << "Enter the new info for restaurant:\n";
+            cout << Color::BLUE << "Enter the new info for restaurant:\n" << Color::RESET;
             string newinfo;
             cin.clear();
             getline(cin, newinfo);
@@ -316,7 +323,7 @@ void managerSection(DatabaseConnection& db, int userID) {
             double itemCost;
             bool isAvailable;
 
-            cout << "Enter item's type (drink/food/else): \n";
+            cout << Color::BLUE << "Enter item's type (drink/food/else): \n";
             cin >> itemType;
 
             cout << "Enter " << itemType << "'s name: \n";
@@ -358,11 +365,11 @@ void managerSection(DatabaseConnection& db, int userID) {
                 manager.addToRestMenu(myOther);
             }
 
-            cout << itemType << " added successfully!\n";
+            cout << Color::GREEN << itemType << " added successfully!\n" << Color::RESET;
         }
 
         else if (action == 3)  {
-            cout << "Enter item id: \n";
+            cout << Color::BLUE << "Enter item id: \n" << Color::RESET;
             int itemID;
             itemID = getValidInt();
             manager.remFromRestMenu(itemID);
@@ -372,11 +379,11 @@ void managerSection(DatabaseConnection& db, int userID) {
         manager.getOrders();
         
         else if (action == 5) {
-            cout << "Enter order's id: \n";
+            cout << Color::BLUE << "Enter order's id: \n";
             int orderID;
             orderID = getValidInt();
 
-            cout << "Enter new status; \n";
+            cout << "Enter new status: \n" << Color::RESET;
             string newst;
             cin >> newst;
 
@@ -391,25 +398,30 @@ void managerSection(DatabaseConnection& db, int userID) {
 }
 
 void systemAdminSection(DatabaseConnection& db, int userID) {
-    cout << "Hello " << name << "! You have successfully logged in as system admin!\n";
-        SystemAdmin systemAdmin(name, userID, &db);
+    cout << Color::GREEN << "Hello " << name << 
+    "! You have successfully logged in as system admin!\n" << Color::RESET;
+
+    SystemAdmin systemAdmin(name, userID, &db);
     
     while (true) {
         system("cls");
-        cout << " ------------- ACTIONS ------------- \n";
+
+        cout << Color::YELLOW 
+             << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
         cout << " ----------------------------------- \n";
         cout << "| 1.Add restaurant                  |\n";
         cout << "| 2.Change restaurant status        |\n";
         cout << "| 3.Report of system                |\n";
         cout << "| 4.Exit                            |\n";
-        cout << " ----------------------------------- \n";
+        cout << " ----------------------------------- \n" 
+             << Color::RESET;
 
         int action;
         action = getValidInt();
 
         while (action < 1 || action > 4) {
-            cout << "Try again! Enter from 1 to 4.\n";
+            cout << Color::RED << "Try again! Enter from 1 to 4.\n" << Color::RESET;
             action = getValidInt();
         }
 
@@ -419,10 +431,10 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
         else if (action == 2) {
             int id; bool status;
 
-            cout << "Enter the id:\n";
+            cout << Color::BLUE << "Enter the id:\n";
             id = getValidInt();
 
-            cout << "Enter the status (1 for active and 0 for inactive):\n";
+            cout << "Enter the status (1 for active and 0 for inactive):\n" << Color::RESET;
             status = getValidInt();
 
             systemAdmin.changeRestStatus(id, status);
@@ -439,6 +451,9 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
 }
 
 signed main() {
+    SetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), 
+    ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+
     DatabaseConnection db("database/restaurant_manager.db");
 
     if (!db.open()) {
@@ -452,13 +467,15 @@ signed main() {
     
     while (true) {
         system("cls");
-        cout << " ---- WECLOME TO RESTAURANT MANAGER SYSTEM ---- \n";
+        cout << Color::YELLOW 
+             << " ---- WECLOME TO RESTAURANT MANAGER SYSTEM ---- \n";
         cout << "| What do you want to do:                      |\n";
         cout << " ---------------------------------------------- \n";
         cout << "| 1.Sign In                                    |\n";
         cout << "| 2.Sign Up                                    |\n";
         cout << "| 3.Exit                                       |\n";
-        cout << " ---------------------------------------------- \n";
+        cout << " ---------------------------------------------- \n" 
+             << Color::RESET;
 
         int action;
         
@@ -468,13 +485,13 @@ signed main() {
             if (1<= action && action <= 3)
                 break;
 
-            cout << "Try again! Enter 1 or 2 or 3.\n";
+            cout << Color::RED << "Try again! Enter 1 or 2 or 3.\n" << Color::RESET;
         }
 
         if (action == 3)
             return 0;
 
-        cout << "Enter your name:\n";
+        cout << Color::BLUE << "Enter your name:\n" << Color::RESET;
         // cin.ignore();
         cin >> name;
 
@@ -484,31 +501,31 @@ signed main() {
 
         if (action == 1) {
             if (!userDAO.userExists(name)) {
-                cout << "User not found! Please Sign Up first.\n";
-                cout << "Press Enter to continue...";
-                cin.ignore();
-                cin.get();
+                cout << Color::RED << "User not found! Please Sign Up first.\n" << Color::RESET;
+                waitForEnter();
                 continue;
             }
 
             userID = userDAO.getUserByName(name);
             userRole = userDAO.getUserRole(name);
 
-            cout << "\nWelcome back " << name << "!\n";
+            cout << Color::BLUE << "\nWelcome back " << name << "!\n" << Color::RESET;
             waitForEnter();
         }
 
         else if (action == 2) {
             if (userDAO.userExists(name)) {
-                cout << "User already exists! Please Sign In.\n";
+                cout << Color::BLUE << "User already exists! Please Sign In.\n" << Color::RESET;
                 waitForEnter();
                 continue;
             }
 
-            cout << "Enter your role's for sign up:\n";
+            cout << Color::BLUE 
+                 << "Enter your role's for sign up:\n";
             cout << "1.Customer\n";
             cout << "2.Manager\n";
-            cout << "3.System Admin\n";
+            cout << "3.System Admin\n" 
+                 << Color::RESET;
 
             int role;
 
@@ -518,7 +535,7 @@ signed main() {
                 if (1 <= role && role <= 3)
                     break;
         
-                cout << "Try again! Enter 1 or 2 or 3.\n";
+                cout << Color::RED << "Try again! Enter 1 or 2 or 3.\n" << Color::RESET;
             }
 
             User newUser(name, cnt_user++);
@@ -526,12 +543,12 @@ signed main() {
             userRole = (role == 1 ? "customer" : (role == 2 ? "manager" : "admin"));
 
             if (userDAO.addUser(&newUser, userRole)) {
-                cout << "User registered successfully!\n";
+                cout << Color::GREEN << "User registered successfully!\n" << Color::RESET;
                 userID = userDAO.getUserByName(name);
             }
 
             else {
-                cout << "Registration failed!\n";
+                cout << Color::RED << "Registration failed!\n" << Color::RESET;
                 continue;
             }
         }

@@ -1,6 +1,6 @@
-#include <bits/stdc++.h>
 #ifndef RESTAURANTDAO_H
 #define RESTAURANTDAO_H
+#include <bits/stdc++.h>
 
 #include "DatabaseConnection.h"
 #include "Restaurant.h"

@@ -1,6 +1,6 @@
-#include <bits/stdc++.h>
 #ifndef USERDAO_H
 #define USERDAO_H
+#include <bits/stdc++.h>
 
 #include "DatabaseConnection.h"
 #include "User.h"

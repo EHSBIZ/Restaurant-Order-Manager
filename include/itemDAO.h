@@ -1,6 +1,6 @@
-#include <bits/stdc++.h>
 #ifndef DAO_H
 #define DAO_H
+#include <bits/stdc++.h>
 
 #include "DatabaseConnection.h"
 #include "Item.h"

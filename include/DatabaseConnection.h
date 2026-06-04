@@ -1,6 +1,6 @@
-#include <bits/stdc++.h>
 #ifndef DATABASECONNECTION_H
 #define DATABASECONNECTION_H
+#include <bits/stdc++.h>
 using namespace std;
 
 #include "sqlite3.h"

@@ -1,4 +1,5 @@
 #include "../include/User.h"
+#include "../include/Color.h"
 #include "../include/ItemDAO.h"
 #include "../include/OrderDAO.h"
 #include "../include/Restaurant.h"
@@ -14,7 +15,7 @@ int getValInt() {
 
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid input! Please enter a number.\n";
+        cout << Color::RED << "Invalid input! Please enter a number.\n" << Color::RESET;
     }
 }
 
@@ -40,31 +41,32 @@ Customer::~Customer() {
 
 void Customer::addToSC(Item* item) {
     shoppingCart.push_back(item);
-    cout << item->getName() << " added successfully!\n";
+    cout << Color::GREEN << item->getName() << " added successfully!\n" << Color::RESET;
 }
 
 void Customer::removeFromSC(int ItemID) {
     for (int i = 0; i < shoppingCart.size(); ++i)
         if (shoppingCart[i]->getID() == ItemID) {
-            cout << shoppingCart[i]->getName() << " removed from Shopping Cart.\n";
+            cout << Color::GREEN << shoppingCart[i]->getName() 
+            << " removed from Shopping Cart.\n" << Color::RESET;
             shoppingCart.erase(shoppingCart.begin() + i);
             return;
         }
         
-    cout << "Sorry! This item wasn't found.\n";
+    cout << Color::RED << "Sorry! This item wasn't found.\n" << Color::RESET;
 }
 
 void Customer::showSC() {
     if(shoppingCart.empty()) {
-        cout << "Oops! Shopping Cart is empty.\n";
+        cout << Color::RED << "Oops! Shopping Cart is empty.\n" << Color::RESET;
         return;
     }
 
-    cout << "\n" << getName() << "'s Shopping Cart: \n";
-    cout << "=======================================\n";
+    cout << Color::BLUE << "\n" << getName() << "'s Shopping Cart: \n";
+    cout << "=======================================\n" << Color::RESET;
     
     for (auto item : shoppingCart) {
-        cout <<  "ID: " << item->getID() << "\n";
+        cout <<  Color::BLUE << "ID: " << item->getID() << "\n";
         cout <<  "Name: " << item->getName() << "\n";
         cout <<  "Info: " << item->getInfo() << "\n";
         cout <<  "Cost: " << item->getCost() << "\n";
@@ -72,20 +74,21 @@ void Customer::showSC() {
         cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
         if (item->getID() == shoppingCart[shoppingCart.size() - 1]->getID())
-            cout << "=======================================\n";
+            cout << "=======================================\n" << Color::RESET;
         else
-            cout << "- - - - - - - - - - - - - - - - - - - -\n";
+            cout << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
     }
 }
 
 void Customer::clearSC() {
     shoppingCart.clear();
-    cout <<"Shopping Cart cleared successfully!\n";
+    cout << Color::GREEN <<"Shopping Cart cleared successfully!\n" << Color::RESET;
 }
 
 void Customer::finalizeOrder(Restaurant* r) {
     if (shoppingCart.empty()) {
-        cout << "Oops! Shopping Cart is empty, please add some items.\n";
+        cout << Color::RED 
+        << "Oops! Shopping Cart is empty, please add some items.\n" << Color::RESET;
         return;
     }
 
@@ -110,8 +113,8 @@ void Customer::finalizeOrder(Restaurant* r) {
     orderHistory.push_back(newOrder);
     shoppingCart.clear();
 
-    cout << "Your order with the number " << newOrder->getOrderID() 
-    << " has been registered.\n";
+    cout << Color::GREEN << "Your order with the number " << newOrder->getOrderID() 
+    << " has been registered.\n" << Color::RESET;
     newOrder->display();
 }
 
@@ -136,25 +139,25 @@ void Customer::getOrderHistory() {
     }
 
     if (orderHistory.empty()) {
-        cout << "Oops! No orders found!\n";
+        cout << Color::RED << "Oops! No orders found!\n" << Color::RESET;
         return;
     }
 
     int counter = 1;
 
-    cout << getName() << "'s order history: \n";
+    cout << Color::BLUE << getName() << "'s order history: \n";
     
-    cout << "=====================================\n";
+    cout << "=====================================\n" << Color::RESET;
 
     for(auto Order : orderHistory) {
         if (counter == 1)
-            cout << "1st order:\n";
+            cout << Color::BLUE << "1st order:\n";
         else if (counter == 2)
-            cout << "2nd order:\n";
+            cout << Color::BLUE << "2nd order:\n";
         else if (counter == 3)
-            cout << "3rd order:\n";
+            cout << Color::BLUE << "3rd order:\n";
         else 
-            cout << counter << "th order:\n";
+            cout << Color::BLUE << counter << "th order:\n";
 
         cout << "Order's status: " << Order->getStatus() << "\n";
         cout << "Order's ID: " << Order->getOrderID() << "\n";
@@ -172,7 +175,7 @@ void Customer::getOrderHistory() {
                 cout << "- - - - - - - - - - - - - - - - - - -\n";
         }
 
-        cout << "=====================================\n";
+        cout << "=====================================\n" << Color::RESET;
 
         counter++;
     }
@@ -201,18 +204,18 @@ void Manager::getOrders() {
     vector <Order*> dbOrders = orderDAO.getOrdersByRestaurant(myRest->getID());
 
     if (dbOrders.empty()) {
-        cout << "Oops! No orders found!\n";
+        cout << Color::RED << "Oops! No orders found!\n" << Color::RESET;
         return;
     }
 
-    cout << myRest->getName() << "'s restaurant orders:\n";
-    cout << "------------------------------\n";
+    cout << Color::BLUE << myRest->getName() << "'s restaurant orders:\n";
+    cout << "------------------------------\n" << Color::RESET;
     
     for (auto order : dbOrders) {
-        cout << "Order ID: " << order->getOrderID() << "\n";
+        cout << Color::BLUE << "Order ID: " << order->getOrderID() << "\n";
         cout << "Customer: " << order->getCustomer()->getName() << "\n";
         cout << "Status: " << order->getStatus() << "\n";
-        cout << "------------------------------\n";
+        cout << "------------------------------\n" << Color::RESET;
     }
 
     for (auto order : dbOrders) {
@@ -244,7 +247,7 @@ void SystemAdmin::addRestaurant(int ID) {
     string name, address, phoneNumber, info;
     int prepTime;
 
-    cout << "Enter restaurant name: \n";
+    cout << Color::BLUE << "Enter restaurant name: \n";
     // cin >> name; cin.ignore();
     cin.ignore();
     getline(cin, name);
@@ -259,24 +262,28 @@ void SystemAdmin::addRestaurant(int ID) {
     cout << "Enter information: \n";
     getline(cin, info);
 
-    cout << "Enter preparaion time: \n";
+    cout << "Enter preparaion time: \n" << Color::RESET;
     prepTime = getValInt();
 
     Restaurant newRest(ID, name, address, 1, prepTime, phoneNumber, info);
 
-    cout << (restDAO->addRestaurant(newRest) ? 
-    "Restaurant added successfully!\n" : "Failed to add restaurant.\n");
+    if (restDAO->addRestaurant(newRest))
+        cout << Color::GREEN << "Restaurant added successfully!\n" << Color::RESET;
+    else
+        cout << Color::RED << "Failed to add restaurant.\n" << Color::RESET;
 }
-
+    
 void SystemAdmin::changeRestStatus(int ID, bool s) {
-    cout << (restDAO->changeRestaurantStatus(ID, s) ? 
-    "Restaurant status updated!\n" : "Failed to update status.\n");
+    if (restDAO->changeRestaurantStatus(ID, s))
+        cout << Color::GREEN << "Restaurant status updated!\n" << Color::RESET;
+    else
+        cout << Color::RED << "Failed to update status.\n" << Color::RESET;
 }
 
 void SystemAdmin::report() {
     auto rests = restDAO->getAllRestaurants();
 
-    cout << "======== Restaurants's Report ========\n";
+    cout << Color::BLUE << "======== Restaurants's Report ========\n";
     
     cout << "Number of restaurants: " << rests.size() << "\n";
 
@@ -286,7 +293,7 @@ void SystemAdmin::report() {
         actives += (rest->getStatus());
 
     cout << "Active restaurants: " << actives << "\n";
-    cout << "Inactive restaurants: " << rests.size() - actives << "\n";
+    cout << "Inactive restaurants: " << rests.size() - actives << "\n" << Color::RESET;
 
     for (auto rest : rests) 
         delete rest;
@@ -295,21 +302,22 @@ void SystemAdmin::report() {
     int orders = restDAO->getTotalOrders();
     // cout << "======================================\n";
     
-    cout << "\n=========== User Activity ============\n";
+    cout << Color::BLUE << "\n=========== User Activity ============\n" << Color::RESET;
 
     
     auto userActivity = restDAO->getUserActivity();
     
     if (userActivity.empty()) {
-        cout << "No users found.\n";
+        cout << Color::RED << "No users found.\n" << Color::RESET;
     }
     
     else {
-        cout << "Top customers by order count:\n";
+        cout << Color::BLUE << "Top customers by order count:\n" << Color::RESET;
         int rank = 1;
         
         for (auto& [name, count] : userActivity)
-        cout << ' ' << rank++ << '.' << name << ": " << count << " orders\n";
+        cout << Color::BLUE << ' ' << rank++ << '.' << name 
+        << ": " << count << " orders\n" << Color::RESET;
     }
     
     // cout << "======================================\n";

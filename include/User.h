@@ -1,6 +1,6 @@
-#include <bits/stdc++.h>
 #ifndef USER_H
 #define USER_H
+#include <bits/stdc++.h>
 using namespace std;
 #include "Item.h"
 #include "Order.h"
