@@ -13,7 +13,7 @@ A complete restaurant management system developed for the **Advanced Programming
 
 You don't need to compile the code! Download the latest portable version for Windows:
 
-👉 **[Download Latest Release](https://github.com/YOUR_USERNAME/RestaurantSystem/releases)**
+👉 **[Download Latest Release](https://github.com/EHSBIZ/Restaurant-Order-Manager/releases/tag/v1.0.0)**
 
 *Note: Place `sqlite3.dll` in the same folder as the executable.*
 
@@ -27,8 +27,6 @@ You don't need to compile the code! Download the latest portable version for Win
 - **Database Persistence**: All data saved to SQLite (survives restart)
 - **Colorful UI**: ANSI color codes for better user experience
 - **Input Validation**: Robust error handling for all user inputs
-
----
 
 ## 🛠️ Technologies Used
 
