@@ -1,5 +1,5 @@
 # 🍽️ Restaurant Order Manager
--> pic
+![Project Preview](screenshot.png)
 
 A console-based restaurant order management system similar to SnappFood, developed in C++ with SQLite database and colorful UI.
 
