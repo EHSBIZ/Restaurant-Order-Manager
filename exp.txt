@@ -1,6 +1,0 @@
-2.gofte bayad manager betone item ro viraiesh kone
------------------------------------------------------------------------------------
-vaziat rest baiad tasir begzare to omadan to list (active ya inactive)
-taghir vaziatsh ham bedone cin bezan
------------------------------------------------------------------------------------
-// kheili mohem nist vali esm ro cin kardam ne getline vase user
