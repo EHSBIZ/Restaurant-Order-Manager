@@ -142,10 +142,18 @@ void customerSection(DatabaseConnection& db, int userID) {
 
     cout << Color::YELLOW << "\n----------- RESTAURANTS LIST -----------\n";
 
-    for (auto rest : rests) 
-        cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
+    for (auto rest : rests) {
+        cout << Color::YELLOW << "Name : " << rest->getName() 
+        << " | ID: " << rest->getID() << " | ";
 
-    cout << "----------------------------------------\n\n" << Color::RESET;
+        if (rest->getStatus())
+            cout << Color::GREEN << "Active\n";
+        else
+            cout << Color::RED << "Inactive\n";
+
+    }
+
+    cout << Color::YELLOW << "----------------------------------------\n\n" << Color::RESET;
 
     int myRestID;
     Restaurant* myRest = nullptr;
@@ -153,17 +161,26 @@ void customerSection(DatabaseConnection& db, int userID) {
 
     while (true) {
         myRestID = getValidInt();
+        bool inactiveRest = 0;
 
         for (auto rest : rests)
             if (rest->getID() == myRestID) {
-                myRest = rest;
+                if(!rest->getStatus()) {
+                    cout << Color::RED << "This restaurant is inactive! Try again.\n" << Color::RESET;
+                    inactiveRest = 1;
+                }
+
+                else
+                    myRest = rest;
+
                 break;
             }
 
         if (myRest != nullptr)
             break;
-
-        cout << Color::RED << "Invalid restaurant ID! Try again\n" << Color::RESET;
+        
+        if (!inactiveRest)
+            cout << Color::RED << "Invalid restaurant ID! Try again.\n" << Color::RESET;
     }
 
     ItemDAO itemDAO(db);
@@ -260,11 +277,17 @@ void managerSection(DatabaseConnection& db, int userID) {
 
     cout << Color::YELLOW << "\n----------- RESTAURANTS LIST -----------\n";
 
-    for (auto rest : rests) 
-        cout << "Name : " << rest->getName() << " | ID: " << rest->getID() << "\n";
+    for (auto rest : rests) {
+        cout << Color::YELLOW << "Name : " << rest->getName() 
+        << " | ID: " << rest->getID() << " | ";
 
+        if (rest->getStatus())
+            cout << Color::GREEN << "Active\n";
+        else
+            cout << Color::RED << "Inactive\n";
+    }
 
-    cout << "----------------------------------------\n\n" << Color::RESET;
+    cout << Color::YELLOW << "----------------------------------------\n\n" << Color::RESET;
 
     int myRestID;
     Restaurant* myRest = nullptr;
@@ -272,17 +295,26 @@ void managerSection(DatabaseConnection& db, int userID) {
 
     while (true) {
         myRestID = getValidInt();
+        bool inactiveRest = 0;
 
         for (auto rest : rests)
             if (rest->getID() == myRestID) {
-                myRest = rest;
+                if(!rest->getStatus()) {
+                    cout << Color::RED << "This restaurant is inactive!\n" << Color::RESET;
+                    inactiveRest = 1;
+                }
+
+                else
+                    myRest = rest;
+
                 break;
             }
 
         if (myRest != nullptr)
             break;
 
-        cout << Color::RED << "Invalid restaurant ID! try again\n" << Color::RESET;
+        if (!inactiveRest)
+            cout << Color::RED << "Invalid restaurant ID! Try again.\n" << Color::RESET;
     }
 
     Manager manager(name, userID, myRest, &db);
@@ -385,7 +417,8 @@ void managerSection(DatabaseConnection& db, int userID) {
 
             cout << "Enter new status: \n" << Color::RESET;
             string newst;
-            cin >> newst;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            getline(cin, newst);
 
             manager.updateOrder(orderID, newst);
         }

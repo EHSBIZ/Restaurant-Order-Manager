@@ -119,6 +119,7 @@ map <string, int> RestaurantDAO::getUserActivity() {
     string sql = "SELECT u.name, COUNT(o.id) as order_count "
                  "FROM users u "
                  "LEFT JOIN orders o ON u.id = o.customer_id "
+                 "WHERE u.role = 'customer' "
                  "GROUP BY u.id "
                  "ORDER BY order_count DESC;";
 
