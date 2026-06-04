@@ -1,12 +1,11 @@
 # 🍽️ Restaurant Order Manager
 ![Project Preview](screenshot.png)
 
-A console-based restaurant order management system similar to SnappFood, developed in C++ with SQLite database and colorful UI.
+A console-based restaurant order management system, developed in C++ with SQLite database and colorful UI.
 
 ## 📝 Description
 
 A complete restaurant management system developed for the **Advanced Programming** course. Features three user roles (Customer, Manager, Admin), full database persistence using SQLite, and an intuitive color-coded console interface.
-
 
 ## 📥 Download (Ready to Run)
 
@@ -19,7 +18,7 @@ You don't need to compile the code! Download the latest portable version for Win
 ## ✨ Features
 
 - **Three User Roles**: Customer, Manager, System Admin with different access levels
-- **Shopping Cart**: Add/remove items, real-time price calculation
+- **Shopping Cart**: Add/Remove items, real-time price calculation
 - **Order Management**: Place orders, track status, view history
 - **Menu Management**: Managers can add/remove food and drink items
 - **System Reports**: Admin can view sales statistics and user activity
