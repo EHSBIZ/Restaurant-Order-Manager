@@ -545,7 +545,7 @@ signed main() {
             if (userDAO.addUser(&newUser, userRole)) {
                 cout << Color::GREEN << "User registered successfully!\n" << Color::RESET;
                 userID = userDAO.getUserByName(name);
-                waitForEnter();
+                waitForEnter(); 
             }
 
             else {
