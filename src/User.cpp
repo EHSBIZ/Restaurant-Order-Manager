@@ -29,7 +29,8 @@ int User::getID() {
     return userID;
 }
 
-Customer::Customer(string n, int ID, DatabaseConnection* cn) : User(n, ID), connect(cn) {}
+Customer::Customer(string n, int ID, DatabaseConnection* cn) 
+: User(n, ID), connect(cn), totalCost(0) {}
 
 Customer::~Customer() {
     for (auto order : orderHistory)
@@ -41,12 +42,14 @@ Customer::~Customer() {
 
 void Customer::addToSC(Item* item) {
     shoppingCart.push_back(item);
+    totalCost += item->getCost();
     cout << Color::GREEN << item->getName() << " added successfully!\n" << Color::RESET;
 }
 
 void Customer::removeFromSC(int ItemID) {
     for (int i = 0; i < shoppingCart.size(); ++i)
         if (shoppingCart[i]->getID() == ItemID) {
+            totalCost -= shoppingCart[i]->getCost();
             cout << Color::GREEN << shoppingCart[i]->getName() 
             << " removed from Shopping Cart.\n" << Color::RESET;
             shoppingCart.erase(shoppingCart.begin() + i);
@@ -83,6 +86,10 @@ void Customer::showSC() {
 void Customer::clearSC() {
     shoppingCart.clear();
     cout << Color::GREEN <<"Shopping Cart cleared successfully!\n" << Color::RESET;
+}
+
+double Customer::getTotalCost() {
+    return totalCost;
 }
 
 void Customer::finalizeOrder(Restaurant* r) {

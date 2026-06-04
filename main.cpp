@@ -140,20 +140,30 @@ void customerSection(DatabaseConnection& db, int userID) {
         return;
     }
 
-    cout << Color::YELLOW << "\n----------- RESTAURANTS LIST -----------\n";
+    cout << Color::YELLOW << "\n----------- RESTAURANTS LIST ------------\n";
 
     for (auto rest : rests) {
-        cout << Color::YELLOW << "Name : " << rest->getName() 
-        << " | ID: " << rest->getID() << " | ";
+        cout << Color::YELLOW << "Name : " 
+             << Color::BLUE << rest->getName() 
+             << Color::YELLOW << " | ID: " 
+             << Color::BLUE << rest->getID() 
+             << Color::YELLOW << " | Preparation: " 
+             << Color::BLUE << rest->getPrepTime() << "min\n";
+        
+        cout << Color::YELLOW << "Address: "
+             << Color::BLUE << rest->getAddress() 
+             << Color::YELLOW << " | ";
 
         if (rest->getStatus())
             cout << Color::GREEN << "Active\n";
         else
             cout << Color::RED << "Inactive\n";
 
+        if (rests[rests.size() - 1]->getID() != rest->getID())
+            cout << Color::YELLOW << "- - - - - - - - - - - - - - - - - - - - -\n";
     }
 
-    cout << Color::YELLOW << "----------------------------------------\n\n" << Color::RESET;
+    cout << Color::YELLOW << "-----------------------------------------\n\n" << Color::RESET;
 
     int myRestID;
     Restaurant* myRest = nullptr;
@@ -210,8 +220,13 @@ void customerSection(DatabaseConnection& db, int userID) {
         cout << "| 6.Finalize order                  |\n";
         cout << "| 7.Get order history               |\n";
         cout << "| 8.Exit                            |\n";
-        cout << " ----------------------------------- \n" 
-             << Color::RESET;
+        cout << " ----------------------------------- \n"; 
+
+        cout << "| Shopping cart total: " << customer.getTotalCost() << "$";
+        for (int i = 0; i < 19 - to_string(customer.getTotalCost()).length(); ++i)
+            cout << ' ';
+        cout << "|\n";
+        cout << " ----------------------------------- \n" << Color::RESET; 
 
         int action, itemID;
         action = getValidInt();
@@ -325,24 +340,30 @@ void managerSection(DatabaseConnection& db, int userID) {
              << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
         cout << " ----------------------------------- \n";
-        cout << "| 1.Edit restaurant info            |\n";
-        cout << "| 2.Add item to menu                |\n";
-        cout << "| 3.Remove item from menu           |\n";
-        cout << "| 4.Get orders                      |\n";
-        cout << "| 5.Update order status             |\n";
-        cout << "| 6.Exit                            |\n";
+        cout << "| 1.Show restaurant info            |\n";
+        cout << "| 2.Edit restaurant info            |\n";
+        cout << "| 3.Add item to menu                |\n";
+        cout << "| 4.Remove item from menu           |\n";
+        cout << "| 5.Get orders                      |\n";
+        cout << "| 6.Update order status             |\n";
+        cout << "| 7.Exit                            |\n";
         cout << " ----------------------------------- \n" 
              << Color::RESET;
 
         int action;
         action = getValidInt(); 
 
-        while (action < 1 || action > 6) {
-            cout << Color::RED << "Try again! Enter from 1 to 6.\n" << Color::RESET;
+        while (action < 1 || action > 7) {
+            cout << Color::RED << "Try again! Enter from 1 to 7.\n" << Color::RESET;
             action = getValidInt();
         }
 
-        if (action == 1) {
+        if (action == 1)  {
+            cout << Color::BLUE << myRest->getName() << "'s info: \n" << Color::RESET;
+            // takmil konnnnnnn
+        }
+
+        else if (action == 2) {
             cout << Color::BLUE << "Enter the new info for restaurant:\n" << Color::RESET;
             string newinfo;
             cin.clear();
@@ -350,7 +371,7 @@ void managerSection(DatabaseConnection& db, int userID) {
             manager.editRestaurantInfo(newinfo);
         }
 
-        else if (action == 2) {
+        else if (action == 3) {
             string itemType, itemName, itemInfo;
             double itemCost;
             bool isAvailable;
@@ -400,17 +421,17 @@ void managerSection(DatabaseConnection& db, int userID) {
             cout << Color::GREEN << itemType << " added successfully!\n" << Color::RESET;
         }
 
-        else if (action == 3)  {
+        else if (action == 4)  {
             cout << Color::BLUE << "Enter item id: \n" << Color::RESET;
             int itemID;
             itemID = getValidInt();
             manager.remFromRestMenu(itemID);
         }
         
-        else if (action == 4) 
+        else if (action == 5) 
         manager.getOrders();
         
-        else if (action == 5) {
+        else if (action == 6) {
             cout << Color::BLUE << "Enter order's id: \n";
             int orderID;
             orderID = getValidInt();

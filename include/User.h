@@ -24,7 +24,7 @@ class Customer : public User {
         vector <Item*> shoppingCart;
         vector <Order*> orderHistory;
         DatabaseConnection* connect;
-        int userID;
+        int userID, totalCost = 0;
 
     public:
         Customer(string n, int ID, DatabaseConnection* cn);
@@ -34,6 +34,7 @@ class Customer : public User {
         void removeFromSC(int ItemID);
         void showSC();
         void clearSC();
+        double getTotalCost();
         
         void finalizeOrder(Restaurant* r);
         void getOrderHistory();
