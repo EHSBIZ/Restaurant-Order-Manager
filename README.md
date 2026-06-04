@@ -1,6 +1,5 @@
 # 🍽️ Restaurant Order Manager
 -> pic
-## Project Preview
 
 A console-based restaurant order management system similar to SnappFood, developed in C++ with SQLite database and colorful UI.
 
@@ -57,7 +56,7 @@ RestaurantSystem/
 ### Compilation
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/RestaurantSystem.git
+git clone https://github.com/EHSBIZ/Restaurant-Order-Manager.git
 
 # Compile
 g++ -o food_app main.cpp src/*.cpp -I include -lsqlite3
