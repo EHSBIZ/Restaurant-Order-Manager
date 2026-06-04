@@ -246,6 +246,7 @@ void SystemAdmin::addRestaurant(int ID) {
 
     cout << "Enter restaurant name: \n";
     // cin >> name; cin.ignore();
+    cin.ignore();
     getline(cin, name);
 
     cout << "Enter address: \n";

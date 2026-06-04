@@ -171,7 +171,7 @@ void customerSection(DatabaseConnection& db, int userID) {
         myRest->addMenuItem(item);
 
     if(myRest->getMenu().empty()) {
-        cout << "Oops! Menu is empty, please choose another one restaurant.\n";
+        cout << "\nOops! Menu is empty, please choose another one restaurant.\n";
         waitForEnter();
         return;
     }
