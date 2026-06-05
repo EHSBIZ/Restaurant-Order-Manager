@@ -82,12 +82,16 @@ void Restaurant::displayMenu() {
         cout <<  "Info: " << item->getInfo() << "\n";
         cout <<  "Cost: " << item->getCost() << "\n";
         cout <<  "Type: " << item->getType() << "\n";
-        cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
+
+        if (item->getAvailable())
+            cout << Color::GREEN << "Available\n";
+        else
+            cout << Color::RED << "Unavailable\n";
 
         if (item->getID() == menu[menu.size() - 1]->getID())
-            cout << "=======================================\n" << Color::RESET;
+            cout << Color::BLUE << "=======================================\n" << Color::RESET;
         else
-            cout << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
+            cout << Color::BLUE << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
     }
 }
 

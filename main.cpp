@@ -150,16 +150,9 @@ void customerSection(DatabaseConnection& db, int userID) {
     cout << Color::YELLOW << "\n----------- RESTAURANTS LIST ------------\n";
 
     for (auto rest : rests) {
-        cout << Color::YELLOW << "Name : " 
-             << Color::BLUE << rest->getName() 
-             << Color::YELLOW << " | ID: " 
-             << Color::BLUE << rest->getID() 
-             << Color::YELLOW << " | Preparation: " 
-             << Color::BLUE << rest->getPrepTime() << "min\n";
-        
-        cout << Color::YELLOW << "Address: "
-             << Color::BLUE << rest->getAddress() 
-             << Color::YELLOW << " | ";
+        cout << Color::YELLOW << "Name : "  << rest->getName() << " | ID: "
+        << rest->getID() << " | Preparation: " << rest->getPrepTime() 
+        << "min\n" << "Address: " << rest->getAddress() << " | ";
 
         activeStatus(rest->getStatus());
 
@@ -180,7 +173,7 @@ void customerSection(DatabaseConnection& db, int userID) {
         for (auto rest : rests)
             if (rest->getID() == myRestID) {
                 if(!rest->getStatus()) {
-                    cout << Color::RED << "This restaurant is inactive! Try again.\n" << Color::RESET;
+                    cout << Color::RED << "Oops! This restaurant is inactive.\n" << Color::RESET;
                     inactiveRest = 1;
                 }
 
@@ -250,9 +243,12 @@ void customerSection(DatabaseConnection& db, int userID) {
             Item* found = findItemByID(myRest, itemID);
 
             if (found == nullptr) 
-                cout << Color::RED << "Oops! There is no item with this id." << Color::RESET;
-
-            else
+                cout << Color::RED << "Oops! There is no item with this id.\n" << Color::RESET;
+                
+            else if (!found->getAvailable())
+                cout << Color::RED << "Oops! This item is unavailable.\n" << Color::RESET;
+                
+            else 
                 customer.addToSC(found);
         }
 
