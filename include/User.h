@@ -47,7 +47,7 @@ class Manager : public User {
 
     public:
         Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn);
-        void editRestaurantInfo(string i);
+        void editRestaurantInfo(int choice);
         void addToRestMenu(Item* item);
         void remFromRestMenu(int itemID);
         void getOrders();

@@ -85,7 +85,7 @@ Item* findItemByID(Restaurant* rest, int itemID) {
 
 void waitForEnter() {
     cout << Color::BLUE << "\nPress Enter to continue..." << Color::RESET;
-    cin.ignore();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cin.get();
 }
 
@@ -117,6 +117,13 @@ double getValidDouble() {
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << Color::RED << "Invalid input! Please enter a number.\n" << Color::RESET;
     }
+}
+
+void activeStatus(double st) {
+    if (st)
+        cout << Color::GREEN << "Active\n" << Color::RESET;
+    else
+        cout << Color::RED << "Inactive\n" << Color::RESET;
 }
 
 int cnt_item = 10001;
@@ -154,10 +161,7 @@ void customerSection(DatabaseConnection& db, int userID) {
              << Color::BLUE << rest->getAddress() 
              << Color::YELLOW << " | ";
 
-        if (rest->getStatus())
-            cout << Color::GREEN << "Active\n";
-        else
-            cout << Color::RED << "Inactive\n";
+        activeStatus(rest->getStatus());
 
         if (rests[rests.size() - 1]->getID() != rest->getID())
             cout << Color::YELLOW << "- - - - - - - - - - - - - - - - - - - - -\n";
@@ -296,10 +300,7 @@ void managerSection(DatabaseConnection& db, int userID) {
         cout << Color::YELLOW << "Name : " << rest->getName() 
         << " | ID: " << rest->getID() << " | ";
 
-        if (rest->getStatus())
-            cout << Color::GREEN << "Active\n";
-        else
-            cout << Color::RED << "Inactive\n";
+        activeStatus(rest->getStatus());
     }
 
     cout << Color::YELLOW << "----------------------------------------\n\n" << Color::RESET;
@@ -344,31 +345,66 @@ void managerSection(DatabaseConnection& db, int userID) {
         cout << "| 2.Edit restaurant info            |\n";
         cout << "| 3.Add item to menu                |\n";
         cout << "| 4.Remove item from menu           |\n";
-        cout << "| 5.Get orders                      |\n";
-        cout << "| 6.Update order status             |\n";
-        cout << "| 7.Exit                            |\n";
+        cout << "| 5.Edit menu item                  |\n";
+        cout << "| 6.Get orders                      |\n";
+        cout << "| 7.Update order status             |\n";
+        cout << "| 8.Exit                            |\n";
         cout << " ----------------------------------- \n" 
              << Color::RESET;
 
         int action;
         action = getValidInt(); 
 
-        while (action < 1 || action > 7) {
-            cout << Color::RED << "Try again! Enter from 1 to 7.\n" << Color::RESET;
+        while (action < 1 || action > 8) {
+            cout << Color::RED << "Try again! Enter from 1 to 8.\n" << Color::RESET;
             action = getValidInt();
         }
 
         if (action == 1)  {
-            cout << Color::BLUE << myRest->getName() << "'s info: \n" << Color::RESET;
-            // takmil konnnnnnn
+            cout << Color::BLUE 
+                << myRest->getName() << "'s info: \n"
+                << "- Name: " << myRest->getName() << "\n"
+                << "- ID: " << myRest->getID() << "\n"
+                << "- Status: ";
+
+                activeStatus(myRest->getStatus());
+
+                cout << Color :: BLUE 
+                << "- Address: " << myRest->getAddress() << "\n"
+                << "- Preparation: " << myRest->getPrepTime() << "min\n"
+                << "- Phone Number: " << myRest->getPhoneNumber() << "\n"
+                << "- Description: " << myRest->getInfo() << "\n"
+                << Color::RESET;
         }
 
         else if (action == 2) {
-            cout << Color::BLUE << "Enter the new info for restaurant:\n" << Color::RESET;
-            string newinfo;
-            cin.clear();
-            getline(cin, newinfo);
-            manager.editRestaurantInfo(newinfo);
+            system("cls");
+
+            cout << Color::YELLOW 
+                 << " ---------- EDITING PAGE ---------- \n";
+            cout << "| Enter a number for editing:      |\n";
+            cout << " ---------------------------------- \n";
+            cout << "| 1.Name                           |\n";
+            cout << "| 2.Address                        |\n";
+            cout << "| 3.Status                         |\n";
+            cout << "| 4.Preparation time               |\n";
+            cout << "| 5.Phone Number                   |\n";
+            cout << "| 6.Description                    |\n";
+            cout << " ---------------------------------- \n" 
+                << Color::RESET;
+
+            int choice;
+            choice = getValidInt(); 
+
+            while (choice < 1 || choice > 6) {
+                cout << Color::RED << "Try again! Enter from 1 to 6.\n" << Color::RESET;
+                choice = getValidInt();
+            }
+
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            manager.editRestaurantInfo(choice);
+
+            cout << Color::GREEN << "Information successfully edited!\n" << Color::RESET;
         }
 
         else if (action == 3) {
@@ -427,11 +463,15 @@ void managerSection(DatabaseConnection& db, int userID) {
             itemID = getValidInt();
             manager.remFromRestMenu(itemID);
         }
+
+        else if (action == 5) {
+            // edit item
+        }
         
-        else if (action == 5) 
+        else if (action == 6) 
         manager.getOrders();
         
-        else if (action == 6) {
+        else if (action == 7) {
             cout << Color::BLUE << "Enter order's id: \n";
             int orderID;
             orderID = getValidInt();

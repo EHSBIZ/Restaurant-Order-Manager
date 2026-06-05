@@ -191,8 +191,51 @@ void Customer::getOrderHistory() {
 Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 
 : User(n, ID), myRest(r), connect(cn) {}
 
-void Manager::editRestaurantInfo(string i) {
-    myRest->setInfo(i);
+void Manager::editRestaurantInfo(int choice) {
+    if (choice == 1) {
+        cout << "Enter new name: \n";
+        string newName;
+        getline(cin, newName);
+        myRest->setName(newName);
+    }
+    
+    else if (choice == 2) {
+        cout << "Enter new address: \n";
+        string newAddress;
+        getline(cin, newAddress);
+        myRest->setAddress(newAddress);
+    }
+    
+    else if (choice == 3) {
+        cout << "Enter new status (1 for active and 0 for inactive): \n";
+        bool newStatus;
+        newStatus = getValInt();
+        myRest->setStatus(newStatus);
+    }
+    
+    else if (choice == 4) {
+        cout << "Enter new preparation time: \n";
+        int newPrepTime;
+        newPrepTime = getValInt();
+        myRest->setPrepTime(newPrepTime);
+    }
+    
+    else if (choice == 5) {
+        cout << "Enter new phone number: \n";
+        string newPN;
+        getline(cin, newPN);
+        myRest->setPhoneNumber(newPN);
+    }
+    
+    else {
+        cout << "Enter new description: \n";
+        string newDesc;
+        getline(cin, newDesc);
+        myRest->setInfo(newDesc);
+    }
+
+    RestaurantDAO restDAO(*connect);
+    restDAO.updateRestaurant(*myRest);
 }
 
 void Manager::addToRestMenu(Item* item) {

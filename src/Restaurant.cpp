@@ -39,12 +39,28 @@ string Restaurant::getInfo() const {
     return restaurantInfo;
 }
 
+void Restaurant::setName(string n) {
+    restaurantName = n;
+}
+
+void Restaurant::setAddress(string a) {
+    restaurantAddress = a;
+}
+
 void Restaurant::setStatus(bool s) {
     restaurantStatus = s;
 }
 
 void Restaurant::setInfo(string i) {
     restaurantInfo = i;
+}
+   
+void Restaurant::setPrepTime(int pt) {
+    preparationTime = pt;
+}
+
+void Restaurant::setPhoneNumber(string pn) {
+    restaurantPhoneNumber = pn;
 }
 
 const vector <Item*>& Restaurant::getMenu() const {

@@ -31,8 +31,12 @@ class Restaurant {
         string getPhoneNumber() const;
         string getInfo() const;
 
+        void setName(string n);
+        void setAddress(string a);
         void setStatus(bool s);
         void setInfo(string i);
+        void setPrepTime(int pt);
+        void setPhoneNumber(string pn);
 
         const vector <Item*>& getMenu() const;
         void displayMenu();
