@@ -19,6 +19,21 @@ int getValInt() {
     }
 }
 
+double getValDouble() {
+    double value;
+    
+    while (true) {
+        cin >> value;
+    
+        if (!cin.fail()) 
+            return value;
+    
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << Color::RED << "Invalid input! Please enter a number.\n" << Color::RESET;
+    }
+}
+
 User::User(string n, int ID) : name(n), userID(ID) {}
 
 string User::getName() {
@@ -236,6 +251,8 @@ void Manager::editRestaurantInfo(int choice) {
 
     RestaurantDAO restDAO(*connect);
     restDAO.updateRestaurant(*myRest);
+
+    cout << Color::GREEN << "Information successfully edited!\n" << Color::RESET;
 }
 
 void Manager::addToRestMenu(Item* item) {
@@ -247,6 +264,49 @@ void Manager::addToRestMenu(Item* item) {
 
 void Manager::remFromRestMenu(int itemID) {
     myRest->remMenuItem(itemID);
+}
+
+void Manager::editMenuItem(int itemID, int choice) {
+    ItemDAO itemDAO(*connect);
+    Item* myItem = nullptr;
+
+    for (auto item : myRest->getMenu())
+        if (item->getID() == itemID) {
+            myItem = item;
+            break;
+        }
+
+    if (!myItem) {
+        cout << Color::RED << "Oops! Item not found.\n" << Color::RESET;
+        return;
+    }
+
+    if (choice == 1) {
+        cout << "Enter new cost: \n";
+        double newCost;
+        newCost = getValDouble();
+        myItem->SetCost(newCost);
+        itemDAO.updateItem(myItem);
+    }
+
+    else if (choice == 2) {
+        cout << "Enter new description: \n";
+        string newDesc;
+        cin.ignore();
+        getline(cin, newDesc);
+        myItem->setInfo(newDesc);
+        itemDAO.updateItem(myItem);
+    }
+
+    else {
+        cout << "Is available? (1 for yes and 0 for no): \n";
+        bool avail; 
+        avail = getValInt();
+        myItem->setAvailable(avail);
+        itemDAO.changeAvailability(itemID, avail);
+    }
+
+    cout << Color::GREEN << "Item successfully edited!\n" << Color::RESET;
 }
 
 void Manager::getOrders() {

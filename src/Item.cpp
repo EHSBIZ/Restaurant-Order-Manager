@@ -33,6 +33,13 @@ void Item::setAvailable(bool a) {
     isAvailable = a;
 }
 
+void Item::SetCost(double c) {
+    itemCost = c;
+}
+void Item::setInfo(string i) {
+    itemInfo = i;
+}
+
 Food::Food(int id, string n, string i, double c, string t, bool av, int fpt)
 : Item(id, n, i, c, t, av) , foodPreTime(fpt) {}
 

@@ -50,6 +50,7 @@ class Manager : public User {
         void editRestaurantInfo(int choice);
         void addToRestMenu(Item* item);
         void remFromRestMenu(int itemID);
+        void editMenuItem(int itemID, int choice);
         void getOrders();
         void updateOrder(int OrderID, string s);
 

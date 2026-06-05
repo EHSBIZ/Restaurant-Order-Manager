@@ -71,6 +71,16 @@ vector <Item*> ItemDAO::getItemsByRest(int restID) {
     return items;
 }
 
+bool ItemDAO::updateItem(Item* item) {
+    string sql = "UPDATE items SET name = '" + item->getName() +
+                 "', info = '" + item->getInfo() +
+                 "', cost = " + to_string(item->getCost()) +
+                 ", is_available = " + to_string(item->getAvailable()) +
+                 " WHERE id = " + to_string(item->getID()) + ";";
+
+    return connect.execute(sql);
+}
+
 bool ItemDAO::deleteItem(int itemID) {
     string sql = "DELETE FROM items WHERE id = " + to_string(itemID) + ";";
 

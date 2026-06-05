@@ -21,7 +21,10 @@ class Item {
         double getCost() const;
         bool getAvailable() const;
         string getType() const;
+
         void setAvailable(bool a);
+        void SetCost(double c);
+        void setInfo(string i);
 
         virtual ~Item();
 };

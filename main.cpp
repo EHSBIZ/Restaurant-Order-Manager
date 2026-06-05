@@ -334,6 +334,12 @@ void managerSection(DatabaseConnection& db, int userID) {
     }
 
     Manager manager(name, userID, myRest, &db);
+
+    ItemDAO itemDAO(db);
+    vector <Item*> menu = itemDAO.getItemsByRest(myRest->getID());
+
+    for (auto item : menu)
+        myRest->addMenuItem(item);
     
     while (true) {
         system("cls");
@@ -403,8 +409,6 @@ void managerSection(DatabaseConnection& db, int userID) {
 
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             manager.editRestaurantInfo(choice);
-
-            cout << Color::GREEN << "Information successfully edited!\n" << Color::RESET;
         }
 
         else if (action == 3) {
@@ -465,7 +469,32 @@ void managerSection(DatabaseConnection& db, int userID) {
         }
 
         else if (action == 5) {
-            // edit item
+            cout << Color::BLUE << "Enter item id: \n" << Color::RESET;
+            int itemID;
+            itemID = getValidInt();
+
+            system("cls");
+
+            cout << Color::YELLOW 
+                 << " ---------- EDITING PAGE ---------- \n";
+            cout << "| Enter a number for editing:      |\n";
+            cout << " ---------------------------------- \n";
+            cout << "| 1.Cost                           |\n";
+            cout << "| 2.Description                    |\n";
+            cout << "| 3.Availability                   |\n";
+            cout << " ---------------------------------- \n" 
+                << Color::RESET;
+
+            int choice;
+            choice = getValidInt(); 
+
+            while (choice < 1 || choice > 3) {
+                cout << Color::RED << "Try again! Enter from 1 to 3.\n" << Color::RESET;
+                choice = getValidInt();
+            }
+
+            // cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            manager.editMenuItem(itemID, choice);
         }
         
         else if (action == 6) 
