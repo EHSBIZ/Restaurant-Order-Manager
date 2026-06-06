@@ -7,6 +7,7 @@
 #include                            "include/Color.h"
 #include                          "include/ItemDAO.h"
 #include                          "include/UserDAO.h"
+#include                         "include/OrderDAO.h"
 #include                       "include/Restaurant.h"
 #include               "include/DatabaseConnection.h"
 using                                  namespace std;
@@ -144,7 +145,7 @@ void customerSection(DatabaseConnection& db, int userID) {
 
     if (rests.empty()) {
         cout << Color::RED << "\nOops! Restaurants list is empty.\n" << Color::RESET;
-        waitForEnter(1);
+        waitForEnter(0);
         return;
     }
 
@@ -287,7 +288,7 @@ void managerSection(DatabaseConnection& db, int userID) {
 
     if (rests.empty()) {
         cout << Color::RED << "Oops! Restaurants list is empty.\n" << Color::RESET;
-        waitForEnter(1);
+        waitForEnter(0);
         return;
     }
 
@@ -391,22 +392,21 @@ void managerSection(DatabaseConnection& db, int userID) {
             cout << " ---------------------------------- \n";
             cout << "| 1.Name                           |\n";
             cout << "| 2.Address                        |\n";
-            cout << "| 3.Status                         |\n";
-            cout << "| 4.Preparation time               |\n";
-            cout << "| 5.Phone Number                   |\n";
-            cout << "| 6.Description                    |\n";
+            cout << "| 3.Preparation time               |\n";
+            cout << "| 4.Phone Number                   |\n";
+            cout << "| 5.Description                    |\n";
             cout << " ---------------------------------- \n" 
                 << Color::RESET;
 
             int choice;
             choice = getValidInt(); 
 
-            while (choice < 1 || choice > 6) {
-                cout << Color::RED << "Try again! Enter from 1 to 6.\n" << Color::RESET;
+            while (choice < 1 || choice > 5) {
+                cout << Color::RED << "Try again! Enter from 1 to 5.\n" << Color::RESET;
                 choice = getValidInt();
             }
 
-            active = (choice == 4 || choice == 3);
+            active = (choice == 3);
 
             manager.editRestaurantInfo(choice);
         }
@@ -475,30 +475,45 @@ void managerSection(DatabaseConnection& db, int userID) {
             int itemID;
             itemID = getValidInt();
 
-            system("cls");
+            bool foundItem = 0;
 
-            cout << Color::YELLOW 
-                 << " ---------- EDITING PAGE ---------- \n";
-            cout << "| Enter a number for editing:      |\n";
-            cout << " ---------------------------------- \n";
-            cout << "| 1.Cost                           |\n";
-            cout << "| 2.Description                    |\n";
-            cout << "| 3.Availability                   |\n";
-            cout << " ---------------------------------- \n" 
-                << Color::RESET;
+            for(auto item : manager.getRestaurant()->getMenu())
+                if (item->getID() == itemID) {
+                    foundItem = 1;
+                    break;
+                }
 
-            int choice;
-            choice = getValidInt(); 
-
-            while (choice < 1 || choice > 3) {
-                cout << Color::RED << "Try again! Enter from 1 to 3.\n" << Color::RESET;
-                choice = getValidInt();
+            if (foundItem) {
+                system("cls");
+    
+                cout << Color::YELLOW 
+                     << " ---------- EDITING PAGE ---------- \n";
+                cout << "| Enter a number for editing:      |\n";
+                cout << " ---------------------------------- \n";
+                cout << "| 1.Cost                           |\n";
+                cout << "| 2.Description                    |\n";
+                cout << "| 3.Availability                   |\n";
+                cout << " ---------------------------------- \n" 
+                    << Color::RESET;
+    
+                int choice;
+                choice = getValidInt(); 
+    
+                while (choice < 1 || choice > 3) {
+                    cout << Color::RED << "Try again! Enter from 1 to 3.\n" << Color::RESET;
+                    choice = getValidInt();
+                }
+    
+                active = (choice != 2);
+    
+                // cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                manager.editMenuItem(itemID, choice);
             }
 
-            active = (choice != 2);
-
-            // cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            manager.editMenuItem(itemID, choice);
+            else {
+                cout << Color::RED << "Oops! This item-ID doesn't exist.\n" << Color::RESET;
+                active = 1;
+            }
         }
         
         else if (action == 6) {
@@ -511,7 +526,10 @@ void managerSection(DatabaseConnection& db, int userID) {
             int orderID;
             orderID = getValidInt();
 
-            if(orderID /*agar in id bod*/) {
+            OrderDAO orderDAO(db);
+            Order* foundOrder = orderDAO.getOrder(orderID);
+
+            if(foundOrder != nullptr) {
                 cout << "Enter new status: \n" << Color::RESET;
                 string newst;
                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -522,8 +540,10 @@ void managerSection(DatabaseConnection& db, int userID) {
                 cout << Color::GREEN << "Order status updated successfully!\n" << Color::RESET;
             }
             
-            else 
+            else {
                 cout << Color::RED << "Oops! This order-ID doesn't exist.\n" << Color::RESET;
+                active = 1;
+            }
         }
 
         else

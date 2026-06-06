@@ -209,7 +209,7 @@ Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn)
 : User(n, ID), myRest(r), connect(cn) {}
 
 void Manager::editRestaurantInfo(int choice) {
-    if (choice == 1) {
+    if (choice == 1) { 
         cout << "Enter new name: \n";
         string newName;
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -226,20 +226,13 @@ void Manager::editRestaurantInfo(int choice) {
     }
     
     else if (choice == 3) {
-        cout << "Enter new status (1 for active and 0 for inactive): \n";
-        bool newStatus;
-        newStatus = getValInt();
-        myRest->setStatus(newStatus);
-    }
-    
-    else if (choice == 4) {
         cout << "Enter new preparation time: \n";
         int newPrepTime;
         newPrepTime = getValInt();
         myRest->setPrepTime(newPrepTime);
     }
     
-    else if (choice == 5) {
+    else if (choice == 4) {
         cout << "Enter new phone number: \n";
         string newPN;
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -270,6 +263,9 @@ void Manager::addToRestMenu(Item* item) {
 
 void Manager::remFromRestMenu(int itemID) {
     myRest->remMenuItem(itemID);
+
+    ItemDAO itemDAO(*connect);
+    itemDAO.deleteItem(itemID);
 }
 
 void Manager::editMenuItem(int itemID, int choice) {
