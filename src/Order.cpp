@@ -71,7 +71,8 @@ void Order::display() {
     cout << "=======================================\n";
     
     for (auto item : items) {
-        cout <<  "ID: " << item->getID() << "\n";
+        cout << Color::BLUE
+             <<  "ID: " << item->getID() << "\n";
         cout <<  "Name: " << item->getName() << "\n";
         cout <<  "Info: " << item->getInfo() << "\n";
         cout <<  "Cost: " << item->getCost() << "\n";
@@ -79,7 +80,7 @@ void Order::display() {
         cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
         if (item->getID() == items[items.size() - 1]->getID())
-            cout << "=======================================\n";
+            cout << "=======================================\n" << Color::RESET;
         else
             cout << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
     }

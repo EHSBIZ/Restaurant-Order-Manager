@@ -83,9 +83,10 @@ Item* findItemByID(Restaurant* rest, int itemID) {
     return nullptr;
 }
 
-void waitForEnter() {
+void waitForEnter(bool active) {
     cout << Color::BLUE << "\nPress Enter to continue..." << Color::RESET;
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    if (active)
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cin.get();
 }
 
@@ -143,7 +144,7 @@ void customerSection(DatabaseConnection& db, int userID) {
 
     if (rests.empty()) {
         cout << Color::RED << "\nOops! Restaurants list is empty.\n" << Color::RESET;
-        waitForEnter();
+        waitForEnter(1);
         return;
     }
 
@@ -273,7 +274,7 @@ void customerSection(DatabaseConnection& db, int userID) {
         else
             break;
 
-        waitForEnter();
+        waitForEnter(1);
     }
 }
 
@@ -286,7 +287,7 @@ void managerSection(DatabaseConnection& db, int userID) {
 
     if (rests.empty()) {
         cout << Color::RED << "Oops! Restaurants list is empty.\n" << Color::RESET;
-        waitForEnter();
+        waitForEnter(1);
         return;
     }
 
@@ -356,6 +357,7 @@ void managerSection(DatabaseConnection& db, int userID) {
 
         int action;
         action = getValidInt(); 
+        bool active = 0;
 
         while (action < 1 || action > 8) {
             cout << Color::RED << "Try again! Enter from 1 to 8.\n" << Color::RESET;
@@ -363,6 +365,7 @@ void managerSection(DatabaseConnection& db, int userID) {
         }
 
         if (action == 1)  {
+            active = 1;
             cout << Color::BLUE 
                 << myRest->getName() << "'s info: \n"
                 << "- Name: " << myRest->getName() << "\n"
@@ -403,11 +406,13 @@ void managerSection(DatabaseConnection& db, int userID) {
                 choice = getValidInt();
             }
 
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            active = (choice == 4 || choice == 3);
+
             manager.editRestaurantInfo(choice);
         }
 
         else if (action == 3) {
+            active = 1;
             string itemType, itemName, itemInfo;
             double itemCost;
             bool isAvailable;
@@ -416,7 +421,7 @@ void managerSection(DatabaseConnection& db, int userID) {
             cin >> itemType;
 
             cout << "Enter " << itemType << "'s name: \n";
-            cin.ignore();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             getline(cin, itemName);
 
             cout << "Enter " << itemType << "'s info: \n";
@@ -458,6 +463,7 @@ void managerSection(DatabaseConnection& db, int userID) {
         }
 
         else if (action == 4)  {
+            active = 1;
             cout << Color::BLUE << "Enter item id: \n" << Color::RESET;
             int itemID;
             itemID = getValidInt();
@@ -489,30 +495,41 @@ void managerSection(DatabaseConnection& db, int userID) {
                 choice = getValidInt();
             }
 
+            active = (choice != 2);
+
             // cin.ignore(numeric_limits<streamsize>::max(), '\n');
             manager.editMenuItem(itemID, choice);
         }
         
-        else if (action == 6) 
-        manager.getOrders();
+        else if (action == 6) {
+            active = 1;
+            manager.getOrders();
+        }
         
         else if (action == 7) {
             cout << Color::BLUE << "Enter order's id: \n";
             int orderID;
             orderID = getValidInt();
 
-            cout << "Enter new status: \n" << Color::RESET;
-            string newst;
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            getline(cin, newst);
+            if(orderID /*agar in id bod*/) {
+                cout << "Enter new status: \n" << Color::RESET;
+                string newst;
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                getline(cin, newst);
+    
+                manager.updateOrder(orderID, newst);
 
-            manager.updateOrder(orderID, newst);
+                cout << Color::GREEN << "Order status updated successfully!\n" << Color::RESET;
+            }
+            
+            else 
+                cout << Color::RED << "Oops! This order-ID doesn't exist.\n" << Color::RESET;
         }
 
         else
             break;
 
-        waitForEnter();
+        waitForEnter(active);
     }
 }
 
@@ -559,13 +576,13 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
             systemAdmin.changeRestStatus(id, status);
         }
             
-        else if (action == 3)
+        else if (action == 3) 
             systemAdmin.report();
 
         else
             break;
 
-        waitForEnter();
+        waitForEnter(1);
     }
 }
 
@@ -604,7 +621,7 @@ signed main() {
             if (1<= action && action <= 3)
                 break;
 
-            cout << Color::RED << "Try again! Enter 1 or 2 or 3.\n" << Color::RESET;
+            cout << Color::RED << "Try again! Enter 1 to 3.\n" << Color::RESET;
         }
 
         if (action == 3)
@@ -621,7 +638,7 @@ signed main() {
         if (action == 1) {
             if (!userDAO.userExists(name)) {
                 cout << Color::RED << "User not found! Please Sign Up first.\n" << Color::RESET;
-                waitForEnter();
+                waitForEnter(1);
                 continue;
             }
 
@@ -629,13 +646,13 @@ signed main() {
             userRole = userDAO.getUserRole(name);
 
             cout << Color::BLUE << "\nWelcome back " << name << "!\n" << Color::RESET;
-            waitForEnter();
+            waitForEnter(1);
         }
 
         else if (action == 2) {
             if (userDAO.userExists(name)) {
                 cout << Color::BLUE << "User already exists! Please Sign In.\n" << Color::RESET;
-                waitForEnter();
+                waitForEnter(1);
                 continue;
             }
 
@@ -654,7 +671,7 @@ signed main() {
                 if (1 <= role && role <= 3)
                     break;
         
-                cout << Color::RED << "Try again! Enter 1 or 2 or 3.\n" << Color::RESET;
+                cout << Color::RED << "Try again! Enter 1 to 3.\n" << Color::RESET;
             }
 
             User newUser(name, cnt_user++);
@@ -664,7 +681,7 @@ signed main() {
             if (userDAO.addUser(&newUser, userRole)) {
                 cout << Color::GREEN << "User registered successfully!\n" << Color::RESET;
                 userID = userDAO.getUserByName(name);
-                waitForEnter(); 
+                waitForEnter(1); 
             }
 
             else {

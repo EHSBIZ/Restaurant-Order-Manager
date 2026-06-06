@@ -33,7 +33,7 @@ void Item::setAvailable(bool a) {
     isAvailable = a;
 }
 
-void Item::SetCost(double c) {
+void Item::setCost(double c) {
     itemCost = c;
 }
 void Item::setInfo(string i) {

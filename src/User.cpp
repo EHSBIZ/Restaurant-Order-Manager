@@ -165,6 +165,8 @@ void Customer::getOrderHistory() {
         return;
     }
 
+    reverse(orderHistory.begin(), orderHistory.end());
+
     int counter = 1;
 
     cout << Color::BLUE << getName() << "'s order history: \n";
@@ -210,6 +212,7 @@ void Manager::editRestaurantInfo(int choice) {
     if (choice == 1) {
         cout << "Enter new name: \n";
         string newName;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         getline(cin, newName);
         myRest->setName(newName);
     }
@@ -217,6 +220,7 @@ void Manager::editRestaurantInfo(int choice) {
     else if (choice == 2) {
         cout << "Enter new address: \n";
         string newAddress;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         getline(cin, newAddress);
         myRest->setAddress(newAddress);
     }
@@ -238,6 +242,7 @@ void Manager::editRestaurantInfo(int choice) {
     else if (choice == 5) {
         cout << "Enter new phone number: \n";
         string newPN;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         getline(cin, newPN);
         myRest->setPhoneNumber(newPN);
     }
@@ -245,6 +250,7 @@ void Manager::editRestaurantInfo(int choice) {
     else {
         cout << "Enter new description: \n";
         string newDesc;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         getline(cin, newDesc);
         myRest->setInfo(newDesc);
     }
@@ -285,14 +291,14 @@ void Manager::editMenuItem(int itemID, int choice) {
         cout << "Enter new cost: \n";
         double newCost;
         newCost = getValDouble();
-        myItem->SetCost(newCost);
+        myItem->setCost(newCost);
         itemDAO.updateItem(myItem);
     }
 
     else if (choice == 2) {
         cout << "Enter new description: \n";
         string newDesc;
-        cin.ignore();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         getline(cin, newDesc);
         myItem->setInfo(newDesc);
         itemDAO.updateItem(myItem);
@@ -359,7 +365,7 @@ void SystemAdmin::addRestaurant(int ID) {
 
     cout << Color::BLUE << "Enter restaurant name: \n";
     // cin >> name; cin.ignore();
-    cin.ignore();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     getline(cin, name);
 
     cout << "Enter address: \n";
