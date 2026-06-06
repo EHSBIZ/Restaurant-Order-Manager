@@ -206,6 +206,8 @@ void Customer::getOrderHistory() {
 
         counter++;
     }
+
+    reverse(orderHistory.begin(), orderHistory.end());
 }
 
 Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 

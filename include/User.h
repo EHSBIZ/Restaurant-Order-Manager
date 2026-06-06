@@ -24,7 +24,8 @@ class Customer : public User {
         vector <Item*> shoppingCart;
         vector <Order*> orderHistory;
         DatabaseConnection* connect;
-        int userID, totalCost = 0;
+        int userID;
+        double totalCost = 0;
 
     public:
         Customer(string n, int ID, DatabaseConnection* cn);
