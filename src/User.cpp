@@ -87,7 +87,7 @@ void Customer::showSC() {
         cout <<  Color::BLUE << "ID: " << item->getID() << "\n";
         cout <<  "Name: " << item->getName() << "\n";
         cout <<  "Info: " << item->getInfo() << "\n";
-        cout <<  "Cost: " << item->getCost() << "\n";
+        cout <<  "Cost: " << item->getCost() << "$\n";
         cout <<  "Type: " << item->getType() << "\n";
         cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
@@ -100,6 +100,7 @@ void Customer::showSC() {
 
 void Customer::clearSC() {
     shoppingCart.clear();
+    totalCost = 0;
     cout << Color::GREEN <<"Shopping Cart cleared successfully!\n" << Color::RESET;
 }
 
@@ -138,6 +139,7 @@ void Customer::finalizeOrder(Restaurant* r) {
     cout << Color::GREEN << "Your order with the number " << newOrder->getOrderID() 
     << " has been registered.\n" << Color::RESET;
     newOrder->display();
+    totalCost = 0;
 }
 
 void Customer::getOrderHistory() {
@@ -183,17 +185,18 @@ void Customer::getOrderHistory() {
         else 
             cout << Color::BLUE << counter << "th order:\n";
 
-        cout << "Order's status: " << Order->getStatus() << "\n";
         cout << "Order's ID: " << Order->getOrderID() << "\n";
+        cout << "Order's status: " << Order->getStatus() << "\n";
+        cout << "Order's total cost: " << Order->getTotalCost() << "$\n";
         cout << "- - - - - - - - - - - - - - - - - - -\n";
         
         for (auto item : Order->getItems()) {
             cout <<  "ID: " << item->getID() << "\n";
             cout <<  "Name: " << item->getName() << "\n";
             cout <<  "Info: " << item->getInfo() << "\n";
-            cout <<  "Cost: " << item->getCost() << "\n";
+            cout <<  "Cost: " << item->getCost() << "$\n";
             cout <<  "Type: " << item->getType() << "\n";
-            cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
+            // cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
             if (item->getID() != Order->getItems()[Order->getItems().size() - 1]->getID())
                 cout << "- - - - - - - - - - - - - - - - - - -\n";

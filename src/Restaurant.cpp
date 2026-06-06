@@ -80,7 +80,7 @@ void Restaurant::displayMenu() {
         cout <<  Color::BLUE << "ID: " << item->getID() << "\n";
         cout <<  "Name: " << item->getName() << "\n";
         cout <<  "Info: " << item->getInfo() << "\n";
-        cout <<  "Cost: " << item->getCost() << "\n";
+        cout <<  "Cost: " << item->getCost() << "$\n";
         cout <<  "Type: " << item->getType() << "\n";
 
         if (item->getAvailable())

@@ -75,7 +75,7 @@ void Order::display() {
              <<  "ID: " << item->getID() << "\n";
         cout <<  "Name: " << item->getName() << "\n";
         cout <<  "Info: " << item->getInfo() << "\n";
-        cout <<  "Cost: " << item->getCost() << "\n";
+        cout <<  "Cost: " << item->getCost() << "$\n";
         cout <<  "Type: " << item->getType() << "\n";
         cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
