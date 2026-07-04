@@ -4,6 +4,7 @@
 using namespace std;
 #include "Item.h"
 #include "Order.h"
+#include "membershipLevel.h"
 #include "RestaurantDAO.h"
 #include "DatabaseConnection.h"
 
@@ -27,6 +28,10 @@ class Customer : public User {
         int userID;
         double totalCost = 0;
 
+        int loyaltyPoints = 0;
+        MembershipLevel* levelStrategy;
+        vector <string> levelHistory;
+
     public:
         Customer(string n, int ID, DatabaseConnection* cn);
         ~Customer();
@@ -39,6 +44,13 @@ class Customer : public User {
         
         void finalizeOrder(Restaurant* r);
         void getOrderHistory();
+
+        int getLoyaltyPoint() const;
+        string getCurrentLevel() const;
+        void updateLevel();
+        void addPoints(int points);
+        void setLevel(MembershipLevel* newLevel);
+        void showLevelInfo() const;
 };
 
 class Manager : public User {

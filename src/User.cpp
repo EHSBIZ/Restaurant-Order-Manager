@@ -45,12 +45,17 @@ int User::getID() {
 }
 
 Customer::Customer(string n, int ID, DatabaseConnection* cn) 
-: User(n, ID), connect(cn), totalCost(0) {}
+: User(n, ID), connect(cn), totalCost(0) {
+    levelStrategy = new NormalLevel();
+}
 
 Customer::~Customer() {
     for (auto order : orderHistory)
         delete order;
 
+    delete levelStrategy;
+    
+    levelHistory.clear();
     orderHistory.clear();
     shoppingCart.clear();
 }
