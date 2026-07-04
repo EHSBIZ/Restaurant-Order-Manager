@@ -45,7 +45,7 @@ class Customer : public User {
         void finalizeOrder(Restaurant* r);
         void getOrderHistory();
 
-        int getLoyaltyPoint() const;
+        int getLoyaltyPoints() const;
         string getCurrentLevel() const;
         void updateLevel();
         void addPoints(int p);

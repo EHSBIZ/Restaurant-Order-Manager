@@ -13,9 +13,14 @@ class Order {
         double totalCost;
         Customer* customer;
         Restaurant* restaurant;
-
         vector <Item*> items;
         string status;
+
+        double basePrice = 0;
+        double discount = 0;
+        double shippingCost = 0;
+        int earnedPoints = 0;
+        string levelAtOrder = "Normal";
         
     public:
         Order(Customer* c, Restaurant* r);
@@ -35,9 +40,17 @@ class Order {
         double getTotalCost();
         Customer* getCustomer();
         Restaurant* getRestaurant();
-
         void display();
-        
+
+
+
+        void setBasePrice(double p);
+        void setDiscount(double d);
+        void setShippingCost(double s);
+        void setEarnedPoints(int p);
+        void setLevelAtOrder(const string& level);
+        void setTotalCost(double cost);
+        void displayDetailedInvoice() const;
 };
 
 

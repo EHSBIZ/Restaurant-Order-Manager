@@ -131,7 +131,7 @@ void Customer::finalizeOrder(Restaurant* r) {
     double shippingCost = levelStrategy->getShippingCost();
     double finalPrice = discountedPrice + shippingCost;
 
-    int earnedPoints = (int)(basePrice * levelStrategy->getMultipier());
+    int earnedPoints = (int)(basePrice * levelStrategy->getMultiplier());
 
     Order* newOrder = new Order(this, r);
 
@@ -242,7 +242,7 @@ void Customer::getOrderHistory() {
     reverse(orderHistory.begin(), orderHistory.end());
 }
 
-int Customer::getLoyaltyPoint() const {
+int Customer::getLoyaltyPoints() const {
     return loyaltyPoints;
 }
 
@@ -299,8 +299,8 @@ void Customer::showLevelInfo() const {
     <<  "\n---------- LEVEL INFO ----------"
     <<  "\nLevel: " << levelStrategy->getLevelName()
     <<  "\nPoints: " << loyaltyPoints
-    <<  "\nMultipilier: " << levelStrategy->getMultipier()
-    << "x\nDiscont: " << levelStrategy->getDiscount()
+    <<  "\nMultiplier: " << levelStrategy->getMultiplier()
+    << "x\nDiscount: " << levelStrategy->getDiscount()
     << "%\nShipping: " << levelStrategy->getShippingCost()
     << "$\n";
 

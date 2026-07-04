@@ -6,7 +6,7 @@ using namespace std;
 class MembershipLevel {
     public:
         virtual double getDiscount() const = 0;
-        virtual double getMultipier() const = 0;
+        virtual double getMultiplier() const = 0;
         virtual double getShippingCost() const = 0;
         virtual string getLevelName() const = 0;
         virtual int getRequiredPoints() const = 0;
@@ -17,7 +17,7 @@ class MembershipLevel {
 class NormalLevel : public MembershipLevel {
     public: 
         double getDiscount() const override;
-        double getMultipier() const override;
+        double getMultiplier() const override;
         double getShippingCost() const override;
         string getLevelName() const override;
         int getRequiredPoints() const override;
@@ -28,7 +28,7 @@ class NormalLevel : public MembershipLevel {
 class SilverLevel : public MembershipLevel {
     public: 
         double getDiscount() const override;
-        double getMultipier() const override;
+        double getMultiplier() const override;
         double getShippingCost() const override;
         string getLevelName() const override;
         int getRequiredPoints() const override;
@@ -39,7 +39,7 @@ class SilverLevel : public MembershipLevel {
 class GoldLevel : public MembershipLevel {
     public: 
         double getDiscount() const override;
-        double getMultipier() const override;
+        double getMultiplier() const override;
         double getShippingCost() const override;
         string getLevelName() const override;
         int getRequiredPoints() const override;
@@ -50,7 +50,7 @@ class GoldLevel : public MembershipLevel {
 class VIPLevel : public MembershipLevel {
     public: 
         double getDiscount() const override;
-        double getMultipier() const override;
+        double getMultiplier() const override;
         double getShippingCost() const override;
         string getLevelName() const override;
         int getRequiredPoints() const override;

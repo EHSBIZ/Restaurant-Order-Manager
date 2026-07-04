@@ -85,3 +85,42 @@ void Order::display() {
             cout << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
     }
 }
+
+void Order::setBasePrice(double p) {
+    basePrice = p;
+}
+
+void Order::setDiscount(double b) {
+    discount = b;
+}
+
+void Order::setShippingCost(double s) {
+    shippingCost = s;
+}
+
+void Order::setEarnedPoints(int p) {
+    earnedPoints = p;
+}
+
+void Order::setLevelAtOrder(const string& level) {
+    levelAtOrder = level;
+}
+
+void Order::setTotalCost(double cost) {
+    totalCost = cost;
+}
+
+void Order::displayDetailedInvoice() const {
+    cout << Color::YELLOW 
+    <<  "\n---------- INVOICE ----------"
+    <<  "\nLevel: " << levelAtOrder
+    <<  "\n-----------------------------"
+    <<  "\nBase Price: " << basePrice
+    << "$\nDiscount (" << discount << "%): -$" << (basePrice * discount / 100)
+    <<  "\nShipping cost: " << shippingCost
+    << "$\n-----------------------------"
+    <<  "\nTotal: " << totalCost
+    << "$\nPoints Earned: " << earnedPoints
+    <<  "\n-----------------------------\n"
+    << Color::RESET;
+}
