@@ -215,6 +215,96 @@ void Customer::getOrderHistory() {
     reverse(orderHistory.begin(), orderHistory.end());
 }
 
+int Customer::getLoyaltyPoint() const {
+    return loyaltyPoints;
+}
+
+string Customer::getCurrentLevel() const {
+    return levelStrategy->getLevelName();
+}
+
+void Customer::addPoints(int p) {
+    loyaltyPoints += p;
+    updateLevel();
+}
+
+void Customer::setLevel(MembershipLevel* newLevel) {
+    if (newLevel == nullptr)
+        return;
+
+    string oldLevel = levelStrategy->getLevelName();
+    string newLevelName = newLevel->getLevelName();
+
+    if (oldLevel != newLevelName) {
+        levelHistory.push_back(oldLevel + " -> " + newLevelName);
+
+        cout << Color::GREEN << "Congratulations! You've been upgraded to "
+        << newLevelName << " level!\n" << Color::RESET;
+    }
+
+    delete levelStrategy;
+    levelStrategy = newLevel;
+}
+
+void Customer::updateLevel() {
+    MembershipLevel* newLevel = nullptr;
+
+    int points = loyaltyPoints;
+
+    if (points >= 700)
+        newLevel = new VIPLevel();
+    else if (points >= 300)
+        newLevel = new GoldLevel();
+    else if (points >= 100)
+        newLevel = new SilverLevel();
+    else 
+        newLevel = new NormalLevel();
+
+    if (levelStrategy->getLevelName() != newLevel->getLevelName())
+        setLevel(newLevel);
+
+    else
+        delete newLevel;
+}
+
+void Customer::showLevelInfo() const {
+    cout << Color::BLUE 
+    <<  "\n---------- LEVEL INFO ----------"
+    <<  "\nLevel: " << levelStrategy->getLevelName()
+    <<  "\nPoints: " << loyaltyPoints
+    <<  "\nMultipilier: " << levelStrategy->getMultipier()
+    << "x\nDiscont: " << levelStrategy->getDiscount()
+    << "%\nShipping: " << levelStrategy->getShippingCost()
+    << "$\n";
+
+    int nxtLvlPoints = 0;
+    string nxtLvlName = "MAX";
+
+
+    if (loyaltyPoints < 100) {
+        nxtLvlPoints = 100 - loyaltyPoints;
+        nxtLvlName = "Silver";
+    }
+
+    else if (loyaltyPoints < 300) {
+        nxtLvlPoints = 300 - loyaltyPoints;
+        nxtLvlName = "Gold";
+    }
+
+    else if (loyaltyPoints < 700) {
+        nxtLvlPoints = 700 - loyaltyPoints;
+        nxtLvlName = "VIP";
+    }
+
+    if (nxtLvlPoints > 0) 
+        cout << "Next level: " << nxtLvlName
+        << " (need " << nxtLvlPoints << " more points)\n";
+    else
+        cout << "Congratulations! You're at the highest level!\n";
+
+    cout << "--------------------------------\n" << Color::RESET;
+}
+
 Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 
 : User(n, ID), myRest(r), connect(cn) {}
 

@@ -48,7 +48,7 @@ class Customer : public User {
         int getLoyaltyPoint() const;
         string getCurrentLevel() const;
         void updateLevel();
-        void addPoints(int points);
+        void addPoints(int p);
         void setLevel(MembershipLevel* newLevel);
         void showLevelInfo() const;
 };
