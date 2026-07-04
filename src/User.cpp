@@ -120,12 +120,33 @@ void Customer::finalizeOrder(Restaurant* r) {
         return;
     }
 
+    double basePrice = 0;
+
+    for (auto item : shoppingCart)
+        basePrice += item->getCost();
+
+    double discountPercent = levelStrategy->getDiscount();
+    double discountAmount = basePrice * (discountPercent / 100);
+    double discountedPrice = basePrice - discountAmount;
+    double shippingCost = levelStrategy->getShippingCost();
+    double finalPrice = discountedPrice + shippingCost;
+
+    int earnedPoints = (int)(basePrice * levelStrategy->getMultipier());
+
     Order* newOrder = new Order(this, r);
+
+    newOrder->setBasePrice(basePrice);
+    newOrder->setDiscount(discountPercent);
+    newOrder->setShippingCost(shippingCost);
+    newOrder->setEarnedPoints(earnedPoints);
+    newOrder->setLevelAtOrder(levelStrategy->getLevelName());
+
 
     for (auto item : shoppingCart)
         newOrder->addItem(item);
 
     newOrder->setStatus("Preparing...");
+    newOrder->setTotalCost(finalPrice);
 
     OrderDAO orderDAO(*connect);
 
@@ -141,9 +162,15 @@ void Customer::finalizeOrder(Restaurant* r) {
     orderHistory.push_back(newOrder);
     shoppingCart.clear();
 
+    loyaltyPoints += earnedPoints;
+    updateLevel();
+
     cout << Color::GREEN << "Your order with the number " << newOrder->getOrderID() 
     << " has been registered.\n" << Color::RESET;
     newOrder->display();
+
+    newOrder->displayDetailedInvoice();
+
     totalCost = 0;
 }
 
