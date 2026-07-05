@@ -46,11 +46,13 @@ class Customer : public User {
         void getOrderHistory();
 
         int getLoyaltyPoints() const;
+        int getPointstoNextLevel() const;
         string getCurrentLevel() const;
         void updateLevel();
         void addPoints(int p);
         void setLevel(MembershipLevel* newLevel);
         void showLevelInfo() const;
+        
 };
 
 class Manager : public User {

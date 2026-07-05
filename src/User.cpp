@@ -280,6 +280,22 @@ int Customer::getLoyaltyPoints() const {
     return loyaltyPoints;
 }
 
+int Customer::getPointstoNextLevel() const {
+    int points = loyaltyPoints;
+
+    if (points < 100)
+        return 100 - points;
+
+    else if (points < 300)
+        return 300 - points;
+
+    else if (points < 700)
+        return 700 - points;
+
+    else
+        return 0;
+}
+
 string Customer::getCurrentLevel() const {
     return levelStrategy->getLevelName();
 }

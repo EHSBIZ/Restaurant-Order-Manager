@@ -152,6 +152,17 @@ int cnt_order = 10001;
 int cnt_restaurant = 10001;
 
 string name;
+string space[25];
+
+string intWithSpace(int n, int sz) {
+    string s = to_string(n);
+
+    return s + space[sz - s.size()];
+}
+
+string strWithSpace(string s, int sz) {
+    return s + space[sz - s.size()];
+}
 
 void customerSection(DatabaseConnection& db, int userID) {
     cout << Color::GREEN << "Hello " << name << 
@@ -228,12 +239,18 @@ void customerSection(DatabaseConnection& db, int userID) {
         cout << Color::YELLOW 
              << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
-        cout << " ----------------------------------- \n";
-        cout << "| 1.Show restaurant's menu          |\n";
-        cout << "| 2.Add item to shopping cart       |\n";
-        cout << "| 3.Remove item from shopping cart  |\n";
-        cout << "| 4.Show shopping cart              |\n";
-        cout << "| 5.Clear shopping cart             |\n";
+        cout << " -----------------------------------    "
+        << Color::WHITE << " ----------- INFO ----------- \n" << Color::YELLOW;
+        cout << "| 1.Show restaurant's menu          |   " 
+        << Color::RED << "| Name: " << strWithSpace(name, 20) << " |\n" << Color::YELLOW;
+        cout << "| 2.Add item to shopping cart       |   " 
+        << Color::WHITE << "| Level: " << strWithSpace(customer.getCurrentLevel(), 19) << " |\n" << Color::YELLOW;
+        cout << "| 3.Remove item from shopping cart  |   "
+        << Color::RED << "| Points: " << intWithSpace(customer.getLoyaltyPoints(), 18) << " |\n" << Color::YELLOW;
+        cout << "| 4.Show shopping cart              |   "
+        << Color::WHITE << "| Points to next level: " << intWithSpace(customer.getPointstoNextLevel(), 4) << " |\n" << Color::YELLOW;
+        cout << "| 5.Clear shopping cart             |   "
+        << Color::RED << " ---------------------------- \n" << Color::YELLOW;
         cout << "| 6.Finalize order                  |\n";
         cout << "| 7.Get order history               |\n";
         cout << "| 8.Exit                            |\n";
@@ -636,6 +653,11 @@ signed main() {
     }
 
     createTables(db);
+
+    space[1] = " ";
+
+    for (int i = 2; i <= 20; ++i)
+        space[i] = space[i - 1] + " ";
 
     //-------------------------------------------------------------//
     
