@@ -386,6 +386,26 @@ void Customer::showLevelInfo() const {
     cout << "--------------------------------\n" << Color::RESET;
 }
 
+void Customer::setLoyaltyPoints(int p) {
+    loyaltyPoints = p;
+}
+
+void Customer::setMemberShipLevel(const string& level) {
+    delete levelStrategy;
+
+    if (level == "Silver")
+        levelStrategy = new SilverLevel();
+
+    else if (level == "Gold")
+        levelStrategy = new GoldLevel();
+
+    else if (level == "VIP")
+        levelStrategy = new VIPLevel();
+
+    else
+        levelStrategy = new NormalLevel();
+}
+
 Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 
 : User(n, ID), myRest(r), connect(cn) {}
 
@@ -615,3 +635,77 @@ void SystemAdmin::report() {
     
     // cout << "======================================\n";
 }
+
+
+void SystemAdmin::adjustUserPoints(int userID, int newP) {
+    if (newP < 0) {
+        cout << Color::RED << "Points can't be negative!\n" << Color::RESET;
+        return;
+    }
+
+    UserDAO userDAO(*connect);
+
+    string sql = "SELECT loyalty_points, membership_level FROM users WHERE id = "
+    + to_string(userID);
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect->getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    int oldPoints = 0;
+    string oldLevel = "Normal";
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        oldPoints = sqlite3_column_int(stmt, 0);
+        oldLevel = (const char*)sqlite3_column_text(stmt, 1);
+    }
+
+    sqlite3_finalize(stmt);
+
+    string newLevel = userDAO.calculateLevel(newP);
+
+    if (userDAO.updateUserPoints(userID, newP)) {
+        userDAO.updateUserLevel(userID, newLevel);
+        userDAO.saveLevelHistory(userID, oldLevel, newLevel);
+        
+        // LevelHistoryDAO historyDAO(*connect);
+        // historyDAO.addRecord(userID, oldLevel, newLevel);
+
+        cout << Color::GREEN << "User points updated successfully!\n"
+        << "old points: " << oldPoints << " -> new points: " << newP << "\n"
+        << "Level changed from " << oldLevel << " to " << newLevel << "\n" << Color::RESET;
+    }
+
+    else
+        cout << Color::RED << "Failed to update user points!\n" << Color::RESET;
+}
+
+void SystemAdmin::showLevelChangeLogs() {
+
+    string sql = "SELECT id, user_id, old_level, new_level, change_date FROM level_history ORDER BY change_date DESC;";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect->getDatabase(),sql.c_str(), -1, &stmt, nullptr);
+
+    bool hasRecords = false;
+
+    cout << Color::BLUE << "\n ------ LEVEL CHANGE HISTORY ------ \n";
+    cout << "ID | UserID | Old Level | New Level | Date\n";
+    cout << " ---------------------------------- \n" << Color::RESET;
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        hasRecords = true;
+        int id = sqlite3_column_int(stmt, 0);
+        int userId = sqlite3_column_int(stmt, 1);
+        string oldLevel = (const char*)sqlite3_column_text(stmt, 2);
+        string newLevel = (const char*)sqlite3_column_text(stmt, 3);
+        string date = (const char*)sqlite3_column_text(stmt, 4);
+
+        cout << id << " | " << userId << " | " << oldLevel << " | " << newLevel << " | " << date << "\n";
+    }
+
+    sqlite3_finalize(stmt);
+
+    if (!hasRecords)
+        cout << Color::YELLOW << "No level change history found.\n" << Color::RESET;
+}
+

@@ -604,15 +604,17 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
         cout << "| 1.Add restaurant                  |\n";
         cout << "| 2.Change restaurant status        |\n";
         cout << "| 3.Report of system                |\n";
-        cout << "| 4.Exit                            |\n";
+        cout << "| 4.Adjust user level/score         |\n";
+        cout << "| 5.Show level change logs          |\n";
+        cout << "| 6.Exit                            |\n";
         cout << " ----------------------------------- \n" 
              << Color::RESET;
 
         int action;
         action = getValidInt();
 
-        while (action < 1 || action > 4) {
-            cout << Color::RED << "Try again! Enter from 1 to 4.\n" << Color::RESET;
+        while (action < 1 || action > 6) {
+            cout << Color::RED << "Try again! Enter from 1 to 6.\n" << Color::RESET;
             action = getValidInt();
         }
 
@@ -633,6 +635,26 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
             
         else if (action == 3) 
             systemAdmin.report();
+
+        else if (action == 4) {
+            int id, newP; 
+
+            cout << Color::BLUE << "Enter userID:\n";
+            id = getValidInt();
+
+            cout << "Enter new point:\n";
+            newP = getValidInt();
+
+            systemAdmin.adjustUserPoints(id, newP);
+
+            // Adjust user level/score
+        }
+
+        else if (action == 5) {
+            // Show level change logs
+
+            systemAdmin.showLevelChangeLogs();
+        }
 
         else
             break;

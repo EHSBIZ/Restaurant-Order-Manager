@@ -52,6 +52,9 @@ class Customer : public User {
         void addPoints(int p);
         void setLevel(MembershipLevel* newLevel);
         void showLevelInfo() const;
+
+        void setLoyaltyPoints(int p);
+        void setMemberShipLevel(const string& level);
         
 };
 
@@ -83,6 +86,9 @@ class SystemAdmin : public User {
         void addRestaurant(int ID);
         void changeRestStatus(int ID, bool s);
         void report();
+
+        void adjustUserPoints(int userID, int newP);
+        void showLevelChangeLogs();
 };
 
 #endif

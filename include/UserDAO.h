@@ -19,6 +19,11 @@ class UserDAO {
 
         bool updateUserLevel(int userID, int points, const string& level);
         bool saveLevelHistory(int userID, const string& oldLevel, const string& newLevel);
+
+        bool updateUserPoints(int userID, int newPoints);
+        bool updateUserLevel(int userID, const string& newLevel);
+        string calculateLevel(int points);
+        User* getUserByID(int userID);
 };
 
 #endif

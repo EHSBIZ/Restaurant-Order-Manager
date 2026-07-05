@@ -1,0 +1,11 @@
+1- system admin section :
+
+    action == 3 : update this
+    action == 4 : Adjust user level/score
+    action == 5 : Show level change logs
+        
+
+2- هنگام نهایی سازی سبدخرید باید فاکتور تفکیک شده شامل : قیمت پایه، میزان تخفیف سطح، 
+هزینه ارسال متناسب با سطح و امتیاز دریافتی از این سفارش به صورت زنده چاپ شود.
+
+3- hamaro const kon
