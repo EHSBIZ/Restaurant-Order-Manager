@@ -199,6 +199,12 @@ void Customer::finalizeOrder(Restaurant* r) {
     loyaltyPoints += earnedPoints;
     updateLevel();
 
+    cout << "saving: userID=" << userID << ", points = " << loyaltyPoints << ", level = "
+    << levelStrategy->getLevelName() << "\n";
+
+    UserDAO userDAO(*connect);
+    userDAO.updateUserLevel(userID, loyaltyPoints, levelStrategy->getLevelName());
+
     cout << Color::GREEN << "Your order with the number " << newOrder->getOrderID() 
     << " has been registered.\n" << Color::RESET;
     newOrder->display();

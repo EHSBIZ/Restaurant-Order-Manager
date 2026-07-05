@@ -646,15 +646,10 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
             newP = getValidInt();
 
             systemAdmin.adjustUserPoints(id, newP);
-
-            // Adjust user level/score
         }
 
-        else if (action == 5) {
-            // Show level change logs
-
+        else if (action == 5) 
             systemAdmin.showLevelChangeLogs();
-        }
 
         else
             break;
@@ -756,7 +751,7 @@ signed main() {
                 cout << Color::RED << "Try again! Enter 1 to 3.\n" << Color::RESET;
             }
 
-            User newUser(name, cnt_user++);
+            User newUser(name, 0);
 
             userRole = (role == 1 ? "customer" : (role == 2 ? "manager" : "admin"));
 
