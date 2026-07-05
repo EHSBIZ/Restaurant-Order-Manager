@@ -16,6 +16,9 @@ class UserDAO {
         int getUserByName(const string& name);
         bool userExists(const string& name);
         string getUserRole(const string& name);
+
+        bool updateUserLevel(int userID, int points, const string& level);
+        bool saveLevelHistory(int userID, const string& oldLevel, const string& newLevel);
 };
 
 #endif

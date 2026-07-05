@@ -124,3 +124,23 @@ void Order::displayDetailedInvoice() const {
     <<  "\n-----------------------------\n"
     << Color::RESET;
 }
+
+double Order::getBasePrice() const {
+    return basePrice;
+}
+
+double Order::getDiscount() const {
+    return discount;
+}
+
+double Order::getShippingCost() const {
+    return shippingCost;
+}
+
+int Order::getEarnedPoints() const {
+    return earnedPoints;
+}
+
+string Order::getLevelAtOrder() const {
+    return levelAtOrder;
+}

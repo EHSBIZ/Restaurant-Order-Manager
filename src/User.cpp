@@ -1,5 +1,6 @@
 #include "../include/User.h"
 #include "../include/Color.h"
+#include "../include/UserDAO.h"
 #include "../include/ItemDAO.h"
 #include "../include/OrderDAO.h"
 #include "../include/Restaurant.h"
@@ -46,7 +47,40 @@ int User::getID() {
 
 Customer::Customer(string n, int ID, DatabaseConnection* cn) 
 : User(n, ID), connect(cn), totalCost(0) {
-    levelStrategy = new NormalLevel();
+
+    if (ID < 1) {
+        loyaltyPoints = 0;
+        levelStrategy = new NormalLevel();
+        return;
+    }
+
+    string sql = "SELECT loyalty_points, membership_level FROM users WHERE id = "
+     + to_string(ID) + ";";
+
+    sqlite3_stmt* stmt;
+
+    sqlite3_prepare_v2(connect->getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        loyaltyPoints = sqlite3_column_int(stmt, 0);
+        string loadedLevel = (const char*)sqlite3_column_text(stmt, 1);
+
+        if (loadedLevel == "Silver")
+            levelStrategy = new SilverLevel();
+        else if (loadedLevel == "Gold")
+            levelStrategy = new GoldLevel();
+        else if (loadedLevel == "VIP")
+            levelStrategy = new VIPLevel();
+        else
+            levelStrategy = new NormalLevel();
+    }
+
+    else {
+        loyaltyPoints = 0;
+        levelStrategy = new NormalLevel();
+    }
+
+    sqlite3_finalize(stmt);
 }
 
 Customer::~Customer() {
@@ -267,6 +301,10 @@ void Customer::setLevel(MembershipLevel* newLevel) {
 
         cout << Color::GREEN << "Congratulations! You've been upgraded to "
         << newLevelName << " level!\n" << Color::RESET;
+
+        UserDAO userDAO(*connect);
+        userDAO.updateUserLevel(userID, loyaltyPoints, newLevelName);
+        userDAO.saveLevelHistory(userID, oldLevel, newLevelName);
     }
 
     delete levelStrategy;

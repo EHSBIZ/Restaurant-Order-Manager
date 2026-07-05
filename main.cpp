@@ -30,7 +30,9 @@ void createTables(DatabaseConnection& db) {
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
-            role TEXT NOT NULL
+            role TEXT NOT NULL,
+            loyalty_points INTEGER DEFAULT 0,
+            membership_level TEXT DEFAULT 'Normal'
         );
     )";
 
@@ -55,7 +57,12 @@ void createTables(DatabaseConnection& db) {
             restaurant_id INTEGER NOT NULL,
             status TEXT DEFAULT 'Preparing',
             order_date TEXT DEFAULT CURRENT_TIMESTAMP,
-            total_price REAL DEFAULT 0
+            total_price REAL DEFAULT 0,
+            base_price REAL DEFAULT 0,
+            discount REAL DEFAULT 0,
+            shipping_cost REAL DEFAULT 0,
+            earned_points INTEGER DEFAULT 0,
+            level_at_order TEXT DEFAULT 'Normal'
         );
     )";
 
@@ -69,11 +76,22 @@ void createTables(DatabaseConnection& db) {
         );
     )";
 
+    string createLevelHistory = R"(
+        CREATE TABLE IF NOT EXISTS level_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            old_level TEXT NOT NULL,
+            new_level TEXT NOT NULL,
+            change_date TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+    )";
+
     db.execute(createRestaurants);
     db.execute(createUsers);
     db.execute(createItems);
     db.execute(createOrders);
     db.execute(createOrderItems);
+    db.execute(createLevelHistory);
 }
 
 Item* findItemByID(Restaurant* rest, int itemID) {

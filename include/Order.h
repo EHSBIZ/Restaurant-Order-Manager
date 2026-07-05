@@ -51,6 +51,12 @@ class Order {
         void setLevelAtOrder(const string& level);
         void setTotalCost(double cost);
         void displayDetailedInvoice() const;
+
+        double getBasePrice() const;
+        double getDiscount() const;
+        double getShippingCost() const;
+        int getEarnedPoints() const;
+        string getLevelAtOrder() const;
 };
 
 

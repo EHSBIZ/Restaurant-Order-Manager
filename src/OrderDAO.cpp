@@ -8,11 +8,17 @@
 OrderDAO::OrderDAO(DatabaseConnection& cn) : connect(cn) {}
 
 int OrderDAO::saveOrder(Order* order) {
-    string sql = "INSERT INTO orders (customer_id, restaurant_id, status, total_price) "
+    string sql = "INSERT INTO orders (customer_id, restaurant_id, status, total_price, "
+                 "base_price, discount, shipping_cost, earned_points, level_at_order) "
                  "VALUES (" + to_string(order->getCustomer()->getID()) + ", " +
                   to_string(order->getRestaurant()->getID()) + ", '" +
                   order->getStatus() + "', " +
-                  to_string(order->getTotalCost()) + ");";
+                  to_string(order->getTotalCost()) + ", " +
+                  to_string(order->getBasePrice()) + ", " +
+                  to_string(order->getDiscount()) + ", " +
+                  to_string(order->getShippingCost()) + ", " +
+                  to_string(order->getEarnedPoints()) + ", '" +
+                  order->getLevelAtOrder() + "');";
 
     if (!connect.execute(sql)) {
         return -1;

@@ -52,3 +52,19 @@ string UserDAO::getUserRole(const string& name) {
     sqlite3_finalize(stmt);
     return role;
 }
+
+bool UserDAO::updateUserLevel(int userID, int points, const string& level) {
+    string sql = "UPDATE users SET loyalty_points = " + to_string(points) + 
+                 ", membership_level = '" + level +
+                 "' WHERE id = " + to_string(userID) + ";";
+
+    return connect.execute(sql);
+}
+
+bool UserDAO::saveLevelHistory(int userID, const string& oldLevel, const string& newLevel) {
+    string sql = "INSERT INTO level_history (user_id, old_level, new_level) "
+                 "VALUES (" + to_string(userID) + ", '" +
+                oldLevel + "', '" + newLevel + "');";
+
+    return connect.execute(sql);
+}
