@@ -622,15 +622,31 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
             systemAdmin.addRestaurant(cnt_restaurant++);
             
         else if (action == 2) {
-            int id; bool status;
+            int id, status;
 
             cout << Color::BLUE << "Enter the id:\n";
             id = getValidInt();
 
-            cout << "Enter the status (1 for active and 0 for inactive):\n" << Color::RESET;
-            status = getValidInt();
+            RestaurantDAO restDAO(db);
 
-            systemAdmin.changeRestStatus(id, status);
+            Restaurant* found = restDAO.getRestaurant(id);
+
+            if (found == nullptr) 
+                cout << Color::RED << "Oops! There is no restaurant with this id.\n" << Color::RESET;
+
+            else {
+                delete found;
+
+                cout << "Enter the status (1 for active and 0 for inactive):\n" << Color::RESET;
+                status = getValidInt();
+
+                while (status != 0 && status != 1) {
+                    cout << Color::RED << "Try again! Enter 0 or 1.\n" << Color::RESET;
+                    status = getValidInt();
+                }
+    
+                systemAdmin.changeRestStatus(id, status);
+            }
         }
             
         else if (action == 3) 
@@ -642,10 +658,18 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
             cout << Color::BLUE << "Enter userID:\n";
             id = getValidInt();
 
-            cout << "Enter new point:\n";
-            newP = getValidInt();
+            UserDAO userDAO(db);
 
-            systemAdmin.adjustUserPoints(id, newP);
+            if (!userDAO.userIDExists(id))
+                cout << Color::RED << "Oops! There is no user with this id.\n" << Color::RESET;
+
+            else {
+                cout << "Enter new point:\n";
+                newP = getValidInt();
+    
+                systemAdmin.adjustUserPoints(id, newP);
+            }
+
         }
 
         else if (action == 5) 

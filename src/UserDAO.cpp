@@ -38,6 +38,18 @@ bool UserDAO::userExists(const string& name) {
     return exists;
 }
 
+bool UserDAO::userIDExists(int userID) {
+    string sql = "SELECT id FROM users WHERE id = " + to_string(userID) + ";";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    bool exists = (sqlite3_step(stmt) == SQLITE_ROW);
+    sqlite3_finalize(stmt);
+
+    return exists;
+}
+
 string UserDAO::getUserRole(const string& name) {
     string sql = "SELECT role FROM users WHERE name = '" + name + "';";
 
@@ -127,4 +139,27 @@ User* UserDAO::getUserByID(int userID) {
 
     sqlite3_finalize(stmt);
     return user;
+}
+
+map <string, int> UserDAO::getLevelDistribution() {
+    map <string, int> dist;
+
+    string sql = "SELECT membership_level, COUNT(*) FROM users "
+                 "WHERE role = 'customer' GROUP BY membership_level;";
+
+
+    sqlite3_stmt* stmt;
+
+    if (sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+        return dist;
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        string level = (const char*)sqlite3_column_text(stmt, 0);
+        int count = sqlite3_column_int(stmt, 1);
+
+        dist[level] = count;
+    }
+
+    sqlite3_finalize(stmt);
+    return dist;
 }

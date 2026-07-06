@@ -618,8 +618,7 @@ void SystemAdmin::report() {
     int orders = restDAO->getTotalOrders();
     // cout << "======================================\n";
     
-    cout << Color::BLUE << "\n=========== User Activity ============\n" << Color::RESET;
-
+    cout << Color::BLUE << "\n=========== User activity ============\n" << Color::RESET;
     
     auto userActivity = restDAO->getUserActivity();
     
@@ -637,6 +636,18 @@ void SystemAdmin::report() {
     }
     
     // cout << "======================================\n";
+
+    UserDAO userDAO(*connect);
+    map <string, int> levelDist = userDAO.getLevelDistribution();
+
+    cout << Color::BLUE << "\n========= Membership levels ==========\n" << Color::RESET;
+
+    vector <string> levels = {"Normal", "Silver", "Gold", "VIP"};
+
+    for (auto& lvl : levels) {
+        int count = levelDist.count(lvl) ? levelDist[lvl] : 0;
+        cout << Color::BLUE << " - " << lvl << ": " << count << " user(s)\n" << Color::RESET;
+    }
 }
 
 

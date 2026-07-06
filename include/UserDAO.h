@@ -15,6 +15,7 @@ class UserDAO {
         bool addUser(User* user, const string& role);
         int getUserByName(const string& name);
         bool userExists(const string& name);
+        bool userIDExists(int userID);
         string getUserRole(const string& name);
 
         bool updateUserLevel(int userID, int points, const string& level);
@@ -24,6 +25,7 @@ class UserDAO {
         bool updateUserLevel(int userID, const string& newLevel);
         string calculateLevel(int points);
         User* getUserByID(int userID);
+        map <string, int> getLevelDistribution();
 };
 
 #endif
