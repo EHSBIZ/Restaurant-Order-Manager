@@ -25,7 +25,6 @@ class Customer : public User {
         vector <Item*> shoppingCart;
         vector <Order*> orderHistory;
         DatabaseConnection* connect;
-        int userID;
         double totalCost = 0;
 
         int loyaltyPoints = 0;
