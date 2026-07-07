@@ -409,6 +409,10 @@ void Customer::setMemberShipLevel(const string& level) {
         levelStrategy = new NormalLevel();
 }
 
+string Customer::getLevelColor() const {
+    return levelStrategy->getLevelColor();
+}
+
 Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 
 : User(n, ID), myRest(r), connect(cn) {}
 

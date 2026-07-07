@@ -10,6 +10,7 @@ class MembershipLevel {
         virtual double getShippingCost() const = 0;
         virtual string getLevelName() const = 0;
         virtual int getRequiredPoints() const = 0;
+        virtual string getLevelColor() const = 0;
         virtual ~MembershipLevel();
 };
 
@@ -21,7 +22,7 @@ class NormalLevel : public MembershipLevel {
         double getShippingCost() const override;
         string getLevelName() const override;
         int getRequiredPoints() const override;
-
+        string getLevelColor() const override;
 };
 
 // 100 point
@@ -32,7 +33,7 @@ class SilverLevel : public MembershipLevel {
         double getShippingCost() const override;
         string getLevelName() const override;
         int getRequiredPoints() const override;
-
+        string getLevelColor() const override;
 };
 
 // 300 point
@@ -43,7 +44,7 @@ class GoldLevel : public MembershipLevel {
         double getShippingCost() const override;
         string getLevelName() const override;
         int getRequiredPoints() const override;
-
+        string getLevelColor() const override;
 };
 
 // 700 point
@@ -54,7 +55,7 @@ class VIPLevel : public MembershipLevel {
         double getShippingCost() const override;
         string getLevelName() const override;
         int getRequiredPoints() const override;
-
+        string getLevelColor() const override;
 };
 
 #endif

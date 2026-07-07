@@ -241,22 +241,31 @@ void customerSection(DatabaseConnection& db, int userID) {
     
     while (true) {
         system("cls");
+
+        string levelColor = customer.getLevelColor();
         
         cout << Color::YELLOW 
              << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
         cout << " -----------------------------------    "
-        << Color::WHITE << " ----------- INFO ----------- \n" << Color::YELLOW;
-        cout << "| 1.Show restaurant's menu          |   " 
-        << Color::RED << "| Name: " << strWithSpace(name, 20) << " |\n" << Color::YELLOW;
-        cout << "| 2.Add item to shopping cart       |   " 
-        << Color::WHITE << "| Level: " << strWithSpace(customer.getCurrentLevel(), 19) << " |\n" << Color::YELLOW;
-        cout << "| 3.Remove item from shopping cart  |   "
-        << Color::RED << "| Points: " << intWithSpace(customer.getLoyaltyPoints(), 18) << " |\n" << Color::YELLOW;
-        cout << "| 4.Show shopping cart              |   "
-        << Color::WHITE << "| Points to next level: " << intWithSpace(customer.getPointstoNextLevel(), 4) << " |\n" << Color::YELLOW;
-        cout << "| 5.Clear shopping cart             |   "
-        << Color::RED << " ---------------------------- \n" << Color::YELLOW;
+        << Color::WHITE << 
+            " ----------- INFO ----------- \n" << Color::YELLOW;
+
+        cout << "| 1.Show restaurant's menu          |   "  << Color::WHITE 
+        << "| Name: " << levelColor << strWithSpace(name, 20) << Color::WHITE << " |\n" << Color::YELLOW;
+
+        cout << "| 2.Add item to shopping cart       |   " << Color::WHITE 
+        << "| Level: " << levelColor << strWithSpace(customer.getCurrentLevel(), 19) << Color::WHITE << " |\n" << Color::YELLOW;
+
+        cout << "| 3.Remove item from shopping cart  |   " << Color::WHITE 
+        << "| Points: " << intWithSpace(customer.getLoyaltyPoints(), 18) << " |\n" << Color::YELLOW;
+
+        cout << "| 4.Show shopping cart              |   " << Color::WHITE 
+        << "| Points to next level: " << intWithSpace(customer.getPointstoNextLevel(), 4) << " |\n" << Color::YELLOW;
+        
+        cout << "| 5.Clear shopping cart             |   " << Color::WHITE 
+        << " ---------------------------- \n" << Color::YELLOW;
+
         cout << "| 6.Finalize order                  |\n";
         cout << "| 7.Get order history               |\n";
         cout << "| 8.Exit                            |\n";

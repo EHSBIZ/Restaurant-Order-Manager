@@ -54,7 +54,8 @@ class Customer : public User {
 
         void setLoyaltyPoints(int p);
         void setMemberShipLevel(const string& level);
-        
+
+        string getLevelColor() const;
 };
 
 class Manager : public User {
