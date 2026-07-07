@@ -26,6 +26,8 @@ class UserDAO {
         string calculateLevel(int points);
         User* getUserByID(int userID);
         map <string, int> getLevelDistribution();
+
+        string getUserRoleByID(int userID);
 };
 
 #endif

@@ -672,6 +672,9 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
             if (!userDAO.userIDExists(id))
                 cout << Color::RED << "Oops! There is no user with this id.\n" << Color::RESET;
 
+            else if (userDAO.getUserRoleByID(id) != "customer")
+                cout << Color::RED << "Oops! Only customers have loyalty points/levels.\n" << Color::RESET;
+
             else {
                 cout << "Enter new point:\n";
                 newP = getValidInt();

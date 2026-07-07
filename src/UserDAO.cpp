@@ -163,3 +163,20 @@ map <string, int> UserDAO::getLevelDistribution() {
     sqlite3_finalize(stmt);
     return dist;
 }
+
+string UserDAO::getUserRoleByID(int userID) {
+    string sql = "SELECT role FROM users WHERE id = " + to_string(userID) + ";";
+
+    sqlite3_stmt* stmt;
+
+    sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    string role = "";
+
+    if (sqlite3_step(stmt) == SQLITE_ROW)
+        role = (const char*)sqlite3_column_text(stmt, 0);
+
+    sqlite3_finalize(stmt);
+
+    return role;
+}
