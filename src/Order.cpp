@@ -113,15 +113,15 @@ void Order::setTotalCost(double cost) {
 void Order::displayDetailedInvoice() const {
     cout << Color::YELLOW 
     <<  "\n---------- INVOICE ----------"
-    <<  "\nLevel: " << levelAtOrder
-    <<  "\n-----------------------------"
-    <<  "\nBase Price: " << basePrice
-    << "$\nDiscount (" << discount << "%): -$" << (basePrice * discount / 100)
-    <<  "\nShipping cost: " << shippingCost
-    << "$\n-----------------------------"
-    <<  "\nTotal: " << totalCost
-    << "$\nPoints Earned: " << earnedPoints
-    <<  "\n-----------------------------\n"
+    // <<  "\nLevel: " << levelAtOrder
+    // <<  "\n-----------------------------"
+    <<  "\n - Base Price: " << basePrice
+    << "$\n - Discount (" << discount << "%): -" << (basePrice * discount / 100)
+    << "$\n - Shipping cost: " << shippingCost
+    <<  "$\n - Total: " << totalCost
+    << "$\n - Points Earned: " << earnedPoints
+    <<  "\n"
+    // <<  "\n-----------------------------\n"
     << Color::RESET;
 }
 

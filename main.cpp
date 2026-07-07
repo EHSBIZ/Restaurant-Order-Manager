@@ -156,12 +156,15 @@ string space[25];
 
 string intWithSpace(int n, int sz) {
     string s = to_string(n);
+    int len = sz - s.size();
 
-    return s + space[sz - s.size()];
+    return s + space[max(len, 0)];
 }
 
 string strWithSpace(string s, int sz) {
-    return s + space[sz - s.size()];
+    int len = sz - s.size();
+    
+    return s + space[max(len, 0)];
 }
 
 void customerSection(DatabaseConnection& db, int userID) {
@@ -195,11 +198,14 @@ void customerSection(DatabaseConnection& db, int userID) {
 
     int myRestID;
     Restaurant* myRest = nullptr;
-    cout << Color::BLUE << "Now please enter ID of one restaurant: \n" << Color::RESET;
+    cout << Color::BLUE << "Enter a restaurantID (0 for exit): \n" << Color::RESET;
 
     while (true) {
         myRestID = getValidInt();
         bool inactiveRest = 0;
+
+        if (myRestID == 0)
+            return;
 
         for (auto rest : rests)
             if (rest->getID() == myRestID) {
@@ -340,11 +346,14 @@ void managerSection(DatabaseConnection& db, int userID) {
 
     int myRestID;
     Restaurant* myRest = nullptr;
-    cout << Color::BLUE << "Now please enter ID of one restaurant: \n" << Color::RESET;
+    cout << Color::BLUE << "Enter a restaurantID (0 for exit): \n" << Color::RESET;
 
     while (true) {
         myRestID = getValidInt();
         bool inactiveRest = 0;
+
+        if (myRestID == 0)
+            return;
 
         for (auto rest : rests)
             if (rest->getID() == myRestID) {

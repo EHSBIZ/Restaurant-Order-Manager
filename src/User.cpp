@@ -702,9 +702,9 @@ void SystemAdmin::showLevelChangeLogs() {
 
     bool hasRecords = false;
 
-    cout << Color::BLUE << "\n ------ LEVEL CHANGE HISTORY ------ \n";
-    cout << "ID | UserID | Old Level | New Level | Date\n";
-    cout << " ---------------------------------- \n" << Color::RESET;
+    cout << Color::BLUE << "\n------------ LEVEL CHANGE HISTORY ------------\n";
+    cout << " ID | UserID | Old Level | New Level | Date\n";
+    cout << "----------------------------------------------\n" << Color::RESET;
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         hasRecords = true;
@@ -714,7 +714,7 @@ void SystemAdmin::showLevelChangeLogs() {
         string newLevel = (const char*)sqlite3_column_text(stmt, 3);
         string date = (const char*)sqlite3_column_text(stmt, 4);
 
-        cout << id << " | " << userId << " | " << oldLevel << " | " << newLevel << " | " << date << "\n";
+        cout << ' ' <<  id << " | " << userId << " | " << oldLevel << " | " << newLevel << " | " << date << "\n";
     }
 
     sqlite3_finalize(stmt);
@@ -722,4 +722,3 @@ void SystemAdmin::showLevelChangeLogs() {
     if (!hasRecords)
         cout << Color::YELLOW << "No level change history found.\n" << Color::RESET;
 }
-
