@@ -136,6 +136,7 @@ vector <Order*> OrderDAO::getOrdersByCustomer(int customerID) const {
             }
 
         sqlite3_finalize(itemStmt);
+        order->setOwnItems(true);
         orders.push_back(order);
     }
 

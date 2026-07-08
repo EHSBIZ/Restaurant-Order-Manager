@@ -15,6 +15,7 @@ class Order {
         Restaurant* restaurant;
         vector <Item*> items;
         string status;
+        bool ownItems = false;
 
         double basePrice = 0;
         double discount = 0;
@@ -33,6 +34,7 @@ class Order {
         
         void setStatus(string s);
         void setOrderID(int i);
+        void setOwnItems(bool o);
         
         const vector <Item*>& getItems() const;
         string getStatus() const;

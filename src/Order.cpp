@@ -10,6 +10,10 @@ Order::Order(int id, Customer* c, Restaurant* r, string s)
 : orderID(id), customer(c), restaurant(r), status(s) {}
 
 Order::~Order() {
+    if (ownItems)
+        for (auto item : items)
+            delete item;
+
     items.clear();
 }
 
@@ -40,6 +44,10 @@ void Order::setStatus(string s) {
 
 void Order::setOrderID(int i) {
     orderID = i;
+}
+
+void Order::setOwnItems(bool o) {
+    ownItems = o;
 }
 
 const vector <Item*>& Order::getItems() const {

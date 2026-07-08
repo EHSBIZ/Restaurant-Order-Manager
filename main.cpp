@@ -175,6 +175,11 @@ void customerSection(DatabaseConnection& db, int userID) {
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
 
+    auto cleanupRests = [&rests] () {
+        for (auto rest : rests)
+            delete rest;
+    };
+
     if (rests.empty()) {
         cout << Color::RED << "\nOops! Restaurants list is empty.\n" << Color::RESET;
         waitForEnter(0);
@@ -204,8 +209,10 @@ void customerSection(DatabaseConnection& db, int userID) {
         myRestID = getValidInt();
         bool inactiveRest = 0;
 
-        if (myRestID == 0)
+        if (myRestID == 0) {
+            cleanupRests();
             return;
+        }
 
         for (auto rest : rests)
             if (rest->getID() == myRestID) {
@@ -321,6 +328,8 @@ void customerSection(DatabaseConnection& db, int userID) {
 
         waitForEnter(1);
     }
+
+    cleanupRests();
 }
 
 void managerSection(DatabaseConnection& db, int userID) {
@@ -329,6 +338,11 @@ void managerSection(DatabaseConnection& db, int userID) {
 
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
+
+    auto cleanupRests = [&rests] () {
+        for (auto rest : rests)
+            delete rest;
+    };
 
     if (rests.empty()) {
         cout << Color::RED << "Oops! Restaurants list is empty.\n" << Color::RESET;
@@ -355,8 +369,10 @@ void managerSection(DatabaseConnection& db, int userID) {
         myRestID = getValidInt();
         bool inactiveRest = 0;
 
-        if (myRestID == 0)
+        if (myRestID == 0) {
+            cleanupRests();
             return;
+        }
 
         for (auto rest : rests)
             if (rest->getID() == myRestID) {
@@ -598,6 +614,8 @@ void managerSection(DatabaseConnection& db, int userID) {
 
         waitForEnter(active);
     }
+
+    cleanupRests();
 }
 
 void systemAdminSection(DatabaseConnection& db, int userID) {
