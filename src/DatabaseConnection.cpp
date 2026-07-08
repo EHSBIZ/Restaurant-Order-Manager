@@ -30,7 +30,7 @@ void DatabaseConnection::close() {
     isOpen = false;
 }
 
-bool DatabaseConnection::connection() {
+bool DatabaseConnection::connection() const {
     return isOpen && (database != nullptr);
 }
 

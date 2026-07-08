@@ -232,12 +232,6 @@ void customerSection(DatabaseConnection& db, int userID) {
 
     for (auto item : menu)
         myRest->addMenuItem(item);
-
-    // if(myRest->getMenu().empty()) {
-    //     cout << Color::RED << "\nOops! Menu is empty, please choose another one restaurant.\n" << Color::RESET;
-    //     waitForEnter();
-    //     return;
-    // }
     
     while (true) {
         system("cls");

@@ -46,27 +46,27 @@ const vector <Item*>& Order::getItems() const {
     return items;
 }
 
-string Order::getStatus() {
+string Order::getStatus() const {
     return status;
 }
 
-int Order::getOrderID() {
+int Order::getOrderID() const {
     return orderID;
 }
 
-double Order::getTotalCost() {
+double Order::getTotalCost() const {
     return totalCost;
 }
 
-Customer* Order::getCustomer() {
+Customer* Order::getCustomer() const {
     return customer;
 }
 
-Restaurant* Order::getRestaurant() {
+Restaurant* Order::getRestaurant() const {
     return restaurant;
 }
 
-void Order::display() {
+void Order::display() const {
     cout << Color::BLUE << "\n" << customer->getName() << "'s order: \n";
     cout << "=======================================\n";
     

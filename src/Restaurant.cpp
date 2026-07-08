@@ -67,7 +67,7 @@ const vector <Item*>& Restaurant::getMenu() const {
     return menu;
 }
 
-void Restaurant::displayMenu() {
+void Restaurant::displayMenu() const {
     if (menu.empty()) {
         cout << Color::RED << "Oops! Menu is empty.\n" << Color::RESET;
         return;

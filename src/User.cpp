@@ -37,11 +37,11 @@ double getValDouble() {
 
 User::User(string n, int ID) : name(n), userID(ID) {}
 
-string User::getName() {
+string User::getName() const {
     return name;
 }
 
-int User::getID() {
+int User::getID() const {
     return userID;
 }
 
@@ -113,7 +113,7 @@ void Customer::removeFromSC(int ItemID) {
     cout << Color::RED << "Sorry! This item wasn't found.\n" << Color::RESET;
 }
 
-void Customer::showSC() {
+void Customer::showSC() const {
     if(shoppingCart.empty()) {
         cout << Color::RED << "Oops! Shopping Cart is empty.\n" << Color::RESET;
         return;
@@ -143,7 +143,7 @@ void Customer::clearSC() {
     cout << Color::GREEN <<"Shopping Cart cleared successfully!\n" << Color::RESET;
 }
 
-double Customer::getTotalCost() {
+double Customer::getTotalCost() const {
     return totalCost;
 }
 
@@ -519,7 +519,7 @@ void Manager::editMenuItem(int itemID, int choice) {
     cout << Color::GREEN << "Item successfully edited!\n" << Color::RESET;
 }
 
-void Manager::getOrders() {
+void Manager::getOrders() const {
     OrderDAO orderDAO(*connect);
     vector <Order*> dbOrders = orderDAO.getOrdersByRestaurant(myRest->getID());
 
@@ -600,7 +600,7 @@ void SystemAdmin::changeRestStatus(int ID, bool s) {
         cout << Color::RED << "Failed to update status.\n" << Color::RESET;
 }
 
-void SystemAdmin::report() {
+void SystemAdmin::report() const {
     auto rests = restDAO->getAllRestaurants();
 
     cout << Color::BLUE << "======== Restaurants's Report ========\n";
@@ -697,7 +697,7 @@ void SystemAdmin::adjustUserPoints(int userID, int newP) {
         cout << Color::RED << "Failed to update user points!\n" << Color::RESET;
 }
 
-void SystemAdmin::showLevelChangeLogs() {
+void SystemAdmin::showLevelChangeLogs() const {
 
     string sql = "SELECT id, user_id, old_level, new_level, change_date FROM level_history ORDER BY change_date DESC;";
 

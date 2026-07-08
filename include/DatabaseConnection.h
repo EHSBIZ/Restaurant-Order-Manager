@@ -17,7 +17,7 @@ class DatabaseConnection {
 
         bool open();
         void close();
-        bool connection();
+        bool connection() const;
 
         sqlite3* getDatabase() const;
         bool execute(const string& sql);

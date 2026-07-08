@@ -37,7 +37,7 @@ int OrderDAO::saveOrder(Order* order) {
     return lastID;
 }
 
-Order* OrderDAO::getOrder(int orderID) {
+Order* OrderDAO::getOrder(int orderID) const {
     string sql = "SELECT * FROM orders WHERE id = " + to_string(orderID) + ";";
 
     sqlite3_stmt* stmt;
@@ -62,7 +62,7 @@ Order* OrderDAO::getOrder(int orderID) {
     return order;
 }
 
-vector <Order*> OrderDAO::getOrdersByRestaurant(int restID) {
+vector <Order*> OrderDAO::getOrdersByRestaurant(int restID) const {
     vector <Order*> orders;
     string sql = "SELECT o.id, o.status, u.name "
                  "FROM orders o JOIN users u ON o.customer_id = u.id "
@@ -87,7 +87,7 @@ vector <Order*> OrderDAO::getOrdersByRestaurant(int restID) {
     return orders;
 }
 
-vector <Order*> OrderDAO::getOrdersByCustomer(int customerID) {
+vector <Order*> OrderDAO::getOrdersByCustomer(int customerID) const {
     vector <Order*> orders;
 
     string sql = "SELECT id, restaurant_id, status, order_date, total_price "
@@ -166,7 +166,7 @@ bool OrderDAO::saveOrderItem(int orderID, int ItemID, int count, double price) {
     return connect.execute(sql);
 }
 
-vector <pair<int, int>> OrderDAO::getOrderItems(int orderID) {
+vector <pair<int, int>> OrderDAO::getOrderItems(int orderID) const {
     vector <pair<int, int>> items;
 
     string sql = "SELECT item_id, quantity FROM order_items WHERE order_id = " + to_string(orderID) + ";";

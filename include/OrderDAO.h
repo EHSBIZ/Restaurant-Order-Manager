@@ -14,16 +14,16 @@ class OrderDAO {
 
         int saveOrder(Order* order);
 
-        Order* getOrder(int orderID);
+        Order* getOrder(int orderID) const;
 
-        vector <Order*> getOrdersByRestaurant(int restID);
-        vector <Order*> getOrdersByCustomer(int customerID);
+        vector <Order*> getOrdersByRestaurant(int restID) const;
+        vector <Order*> getOrdersByCustomer(int customerID) const;
 
         bool deleteOrder(int orderID);
         bool updateOrderStatus(int ID, string& s);
         bool saveOrderItem(int orderID, int itemID, int count, double price);
 
-        vector <pair<int, int>> getOrderItems(int orderID);
+        vector <pair<int, int>> getOrderItems(int orderID) const;
 };
 
 #endif

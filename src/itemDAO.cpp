@@ -34,7 +34,7 @@ bool ItemDAO::addItem(Item* item, int restID) {
     return connect.execute(sql);
 }
 
-vector <Item*> ItemDAO::getItemsByRest(int restID) {
+vector <Item*> ItemDAO::getItemsByRest(int restID) const {
     vector <Item*> items;
 
     string sql = "SELECT * FROM items WHERE restaurant_id = " + to_string(restID) + ";";
@@ -94,7 +94,7 @@ bool ItemDAO::changeAvailability(int itemID, bool available) {
     return connect.execute(sql);
 }
 
-Item* ItemDAO::getItemById(int itemID) {
+Item* ItemDAO::getItemById(int itemID) const {
     string sql = "SELECT * FROM items WHERE id = " + to_string(itemID) + ";";
 
     sqlite3_stmt* stmt;

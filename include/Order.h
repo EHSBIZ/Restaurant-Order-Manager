@@ -35,12 +35,12 @@ class Order {
         void setOrderID(int i);
         
         const vector <Item*>& getItems() const;
-        string getStatus();
-        int getOrderID();
-        double getTotalCost();
-        Customer* getCustomer();
-        Restaurant* getRestaurant();
-        void display();
+        string getStatus() const;
+        int getOrderID() const;
+        double getTotalCost() const;
+        Customer* getCustomer() const;
+        Restaurant* getRestaurant() const;
+        void display() const;
 
 
 

@@ -10,7 +10,7 @@ bool UserDAO::addUser(User* user, const string& role) {
     return connect.execute(sql);
 }
 
-int UserDAO::getUserByName(const string& name) {
+int UserDAO::getUserByName(const string& name) const {
     string sql = "SELECT id FROM users WHERE name = '" + name + "';";
     
     sqlite3_stmt* stmt;
@@ -25,7 +25,7 @@ int UserDAO::getUserByName(const string& name) {
     return id;
 }
 
-bool UserDAO::userExists(const string& name) {
+bool UserDAO::userExists(const string& name) const {
     string sql = "SELECT id FROM users WHERE name = '" + name + "';";
 
     sqlite3_stmt* stmt;
@@ -38,7 +38,7 @@ bool UserDAO::userExists(const string& name) {
     return exists;
 }
 
-bool UserDAO::userIDExists(int userID) {
+bool UserDAO::userIDExists(int userID) const {
     string sql = "SELECT id FROM users WHERE id = " + to_string(userID) + ";";
 
     sqlite3_stmt* stmt;
@@ -50,7 +50,7 @@ bool UserDAO::userIDExists(int userID) {
     return exists;
 }
 
-string UserDAO::getUserRole(const string& name) {
+string UserDAO::getUserRole(const string& name) const {
     string sql = "SELECT role FROM users WHERE name = '" + name + "';";
 
     sqlite3_stmt* stmt;
@@ -95,7 +95,7 @@ bool UserDAO::updateUserLevel(int userID, const string& newLevel) {
     return connect.execute(sql);
 }
 
-string UserDAO::calculateLevel(int points) {
+string UserDAO::calculateLevel(int points) const {
     if (points >= 700) 
         return "VIP";
     else if (points >= 300) 
@@ -106,7 +106,7 @@ string UserDAO::calculateLevel(int points) {
         return "Normal";
 }
 
-User* UserDAO::getUserByID(int userID) {
+User* UserDAO::getUserByID(int userID) const {
     string sql = "SELECT id, name, role, loyalty_points, membership_level FROM users WHERE id = "
     + to_string(userID);
 
@@ -141,7 +141,7 @@ User* UserDAO::getUserByID(int userID) {
     return user;
 }
 
-map <string, int> UserDAO::getLevelDistribution() {
+map <string, int> UserDAO::getLevelDistribution() const {
     map <string, int> dist;
 
     string sql = "SELECT membership_level, COUNT(*) FROM users "
@@ -164,7 +164,7 @@ map <string, int> UserDAO::getLevelDistribution() {
     return dist;
 }
 
-string UserDAO::getUserRoleByID(int userID) {
+string UserDAO::getUserRoleByID(int userID) const {
     string sql = "SELECT role FROM users WHERE id = " + to_string(userID) + ";";
 
     sqlite3_stmt* stmt;

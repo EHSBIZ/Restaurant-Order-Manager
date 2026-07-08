@@ -12,7 +12,7 @@ bool RestaurantDAO::addRestaurant(const Restaurant& rest) {
     return connect.execute(sql);
 }
 
-vector <Restaurant*> RestaurantDAO::getAllRestaurants() {
+vector <Restaurant*> RestaurantDAO::getAllRestaurants() const {
     vector <Restaurant*> rests;
 
     string sql = "SELECT * FROM restaurants;";
@@ -36,7 +36,7 @@ vector <Restaurant*> RestaurantDAO::getAllRestaurants() {
     return rests;
 }
 
-Restaurant* RestaurantDAO::getRestaurant(int ID) {
+Restaurant* RestaurantDAO::getRestaurant(int ID) const {
     string sql = "SELECT* FROM restaurants WHERE id = " + to_string(ID) + ";";
 
     sqlite3_stmt* stmt;
@@ -83,7 +83,7 @@ bool RestaurantDAO::deleteRestaurant(int ID) {
     return connect.execute(sql);
 }
 
-double RestaurantDAO::getTotalSales() {
+double RestaurantDAO::getTotalSales() const {
     double total;
     string sql = "SELECT SUM(total_price) as total FROM orders WHERE status = 'delivered';";
 
@@ -97,7 +97,7 @@ double RestaurantDAO::getTotalSales() {
     return total;
 }
 
-int RestaurantDAO::getTotalOrders() {
+int RestaurantDAO::getTotalOrders() const {
     int count = 0;
     string sql = "SELECT COUNT(*) as cnt FROM orders;";
 
@@ -113,7 +113,7 @@ int RestaurantDAO::getTotalOrders() {
     return count;
 }
 
-map <string, int> RestaurantDAO::getUserActivity() {
+map <string, int> RestaurantDAO::getUserActivity() const {
     map <string, int> activity;
 
     string sql = "SELECT u.name, COUNT(o.id) as order_count "

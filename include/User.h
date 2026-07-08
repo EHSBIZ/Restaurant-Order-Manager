@@ -16,8 +16,8 @@ class User {
     public:
         User(string n, int ID);
         virtual ~User() {};
-        string getName();
-        int getID();
+        string getName() const;
+        int getID() const;
 };
 
 class Customer : public User {
@@ -37,9 +37,9 @@ class Customer : public User {
 
         void addToSC(Item* item);
         void removeFromSC(int ItemID);
-        void showSC();
+        void showSC() const;
         void clearSC();
-        double getTotalCost();
+        double getTotalCost() const;
         
         void finalizeOrder(Restaurant* r);
         void getOrderHistory();
@@ -69,7 +69,7 @@ class Manager : public User {
         void addToRestMenu(Item* item);
         void remFromRestMenu(int itemID);
         void editMenuItem(int itemID, int choice);
-        void getOrders();
+        void getOrders() const;
         void updateOrder(int OrderID, string s);
 
         Restaurant* getRestaurant() const;
@@ -85,10 +85,10 @@ class SystemAdmin : public User {
         ~SystemAdmin();
         void addRestaurant(int ID);
         void changeRestStatus(int ID, bool s);
-        void report();
+        void report() const;
 
         void adjustUserPoints(int userID, int newP);
-        void showLevelChangeLogs();
+        void showLevelChangeLogs() const;
 };
 
 #endif

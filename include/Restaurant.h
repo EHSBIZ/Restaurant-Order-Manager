@@ -39,7 +39,7 @@ class Restaurant {
         void setPhoneNumber(string pn);
 
         const vector <Item*>& getMenu() const;
-        void displayMenu();
+        void displayMenu() const;
         void addMenuItem(Item* item);
         void remMenuItem(int itemID);
 
