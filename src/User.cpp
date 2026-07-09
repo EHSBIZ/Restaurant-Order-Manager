@@ -189,8 +189,26 @@ void Customer::finalizeOrder(Restaurant* r) {
     if(realOrderID != -1)
         newOrder->setOrderID(realOrderID);
 
-    for(auto item : shoppingCart)
-        orderDAO.saveOrderItem(realOrderID, item->getID(), 1, item->getCost());
+    // for(auto item : shoppingCart)
+    //     orderDAO.saveOrderItem(realOrderID, item->getID(), 1, item->getCost());
+
+    map <int, int> itemCnt;
+
+    for (auto item : shoppingCart)
+        itemCnt[item->getID()]++;
+
+    for (auto& [itemID, count] : itemCnt) {
+        Item* itemPtr = nullptr;
+
+        for (auto item : shoppingCart)
+            if (item->getID() == itemID) {
+                itemPtr = item;
+                break;
+            }
+
+        if (itemPtr != nullptr)
+            orderDAO.saveOrderItem(realOrderID, itemID, count, itemPtr->getCost());
+    }
 
     r->addOrder(newOrder);
     orderHistory.push_back(newOrder);
@@ -318,8 +336,15 @@ void Customer::setLevel(MembershipLevel* newLevel) {
     if (oldLevel != newLevelName) {
         levelHistory.push_back(oldLevel + " -> " + newLevelName);
 
-        cout << Color::GREEN << "Congratulations! You've been upgraded to "
-        << newLevelName << " level!\n" << Color::RESET;
+        bool isUp = newLevel->getRequiredPoints() > levelStrategy->getRequiredPoints();
+
+        if (isUp)
+            cout << Color::GREEN << "Congratulations! You've been upgraded to "
+            << newLevelName << " level!\n" << Color::RESET;
+            
+        else
+            cout << Color::YELLOW << "Your membership level has been downgraded to "
+            << newLevelName << ".\n" << Color::RESET;
 
         UserDAO userDAO(*connect);
         userDAO.updateUserLevel(getID(), loyaltyPoints, newLevelName);
@@ -546,8 +571,42 @@ void Manager::getOrders() const {
 
 void Manager::updateOrder(int orderID, string s) {
     OrderDAO orderDAO(*connect);
+
+    Order* exis = orderDAO.getOrder(orderID);
+
+    string oldStat = (exis != nullptr) ? exis->getStatus() : "";
+
+    delete exis;
+
     orderDAO.updateOrderStatus(orderID, s);
-    // myRest->setOrderStatus(orderID, s);
+
+    if (s == "cancelled" && oldStat != "cancelled") {
+        int customerID, earnedP;
+
+        if (orderDAO.getOrderPointsInfo(orderID, customerID, earnedP) && earnedP > 0) {
+            UserDAO userDAO(*connect);
+
+            User* use = userDAO.getUserByID(customerID);
+            Customer* cust = dynamic_cast<Customer*>(use);
+
+            if (cust != nullptr) {
+                int newP = cust->getLoyaltyPoints() - earnedP;
+
+                if (newP < 0)
+                    newP = 0;
+
+                cust->setLoyaltyPoints(newP);
+                cust->updateLevel();
+
+                userDAO.updateUserLevel(customerID, newP, cust->getCurrentLevel());
+
+                cout << Color::YELLOW << "Note: " << earnedP << " loyalty points have been deducted from "
+                << "the customer due to order cancellation.\n" << Color::RESET;
+            }
+
+            delete use;
+        }
+    }
 }
 
 Restaurant* Manager::getRestaurant() const {

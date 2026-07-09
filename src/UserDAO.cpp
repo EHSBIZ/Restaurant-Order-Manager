@@ -125,7 +125,7 @@ User* UserDAO::getUserByID(int userID) const {
         string level = (const char*)sqlite3_column_text(stmt, 4);
 
         if (role == "customer") {
-            Customer* customer = new Customer(name, id, nullptr);
+            Customer* customer = new Customer(name, id, &connect);
 
             customer->setLoyaltyPoints(points);
             customer->setMemberShipLevel(level);

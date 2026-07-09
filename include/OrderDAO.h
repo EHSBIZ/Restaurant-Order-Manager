@@ -24,6 +24,7 @@ class OrderDAO {
         bool saveOrderItem(int orderID, int itemID, int count, double price);
 
         vector <pair<int, int>> getOrderItems(int orderID) const;
+        bool getOrderPointsInfo(int orderID, int& customerID, int& earnedPoints) const;
 };
 
 #endif

@@ -184,3 +184,22 @@ vector <pair<int, int>> OrderDAO::getOrderItems(int orderID) const {
     sqlite3_finalize(stmt);
     return items;
 }
+
+bool OrderDAO::getOrderPointsInfo(int orderID, int& customerID, int& earnedPoints) const {
+    string sql = "SELECT customer_id, earned_points FROM orders WHERE id = "
+                 + to_string(orderID) + ";";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    bool found = false;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        customerID = sqlite3_column_int(stmt, 0);
+        earnedPoints = sqlite3_column_int(stmt, 1);
+        found = true;
+    }
+
+    sqlite3_finalize(stmt);
+    return found;
+}
