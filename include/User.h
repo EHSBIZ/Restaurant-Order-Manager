@@ -32,7 +32,6 @@ class Customer : public User {
         vector <string> levelHistory;
 
         vector <string> badges;
-        vector <string> orderDates;
 
     public:
         Customer(string n, int ID, DatabaseConnection* cn);

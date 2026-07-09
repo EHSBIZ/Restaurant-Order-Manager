@@ -279,10 +279,10 @@ void customerSection(DatabaseConnection& db, int userID) {
         badges = customer.getBadges();
 
         // test
-        badges.push_back("Frequent Buyer");
-        badges.push_back("Loyal Customer");
-        badges.push_back("Big Spender");
-        badges.push_back("Night Customer");
+        // badges.push_back("Frequent Buyer");
+        // badges.push_back("Loyal Customer");
+        // badges.push_back("Big Spender");
+        // badges.push_back("Night Customer");
 
         
         string actionSecColor = Color::YELLOW;
