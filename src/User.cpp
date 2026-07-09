@@ -620,7 +620,10 @@ void SystemAdmin::report() const {
 
     double sales = restDAO->getTotalSales();
     int orders = restDAO->getTotalOrders();
-    // cout << "======================================\n";
+
+    cout << Color::BLUE << "\n============ Sales report ============\n";
+    cout << " Total sales: " << sales << "$\n";
+    cout << " Total orders: " << orders << "\n";
     
     cout << Color::BLUE << "\n=========== User activity ============\n" << Color::RESET;
     

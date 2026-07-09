@@ -593,26 +593,42 @@ void managerSection(DatabaseConnection& db, int userID) {
             Order* foundOrder = orderDAO.getOrder(orderID);
 
             if(foundOrder != nullptr) {
-                cout << "Enter new status: \n" << Color::RESET;
+                cout << "Choose new status: \n"
+                     << "1. preparing\n"
+                     << "2. ready\n"
+                     << "3. delivered\n"
+                     << "4. cancelled\n" << Color::RESET;
+
+                int status = getValidInt();
                 string newst;
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                getline(cin, newst);
+
+                switch (status) {
+                    case 1 : newst = "preparing"; break;
+                    case 2 : newst = "ready"; break;
+                    case 3 : newst = "delivered"; break;
+                    case 4 : newst = "cancelled"; break;
+                    default : 
+                        cout << Color::RED << "Invalid choice!\n" << Color::RESET;
+                        delete foundOrder;
+                        waitForEnter(1);
+                        continue;
+                }
+                
     
                 manager.updateOrder(orderID, newst);
-
                 cout << Color::GREEN << "Order status updated successfully!\n" << Color::RESET;
             }
             
-            else {
+            else 
                 cout << Color::RED << "Oops! This order-ID doesn't exist.\n" << Color::RESET;
-                active = 1;
-            }
+
+            delete foundOrder;
         }
 
         else
             break;
 
-        waitForEnter(active);
+        waitForEnter(1);
     }
 
     cleanupRests();
