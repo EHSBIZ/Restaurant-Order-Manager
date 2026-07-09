@@ -3,7 +3,7 @@
 
 ItemDAO::ItemDAO(DatabaseConnection& cn) : connect(cn) {}
 
-bool ItemDAO::addItem(Item* item, int restID) {
+int ItemDAO::addItem(Item* item, int restID) {
     string sql = "INSERT INTO items (restaurant_id, name, info, cost, type, is_available";
 
     if (item->getType() == "food") {
@@ -31,7 +31,22 @@ bool ItemDAO::addItem(Item* item, int restID) {
                 to_string(item->getAvailable()) + ");";
     }
 
-    return connect.execute(sql);
+    if (!connect.execute(sql))
+        return -1;
+
+    string idSql = "SELECT last_insert_rowid();";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect.getDatabase(), idSql.c_str(), -1, &stmt, nullptr);
+
+    int lastID = -1;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW)
+        lastID = sqlite3_column_int(stmt, 0);
+
+    sqlite3_finalize(stmt);
+
+    return lastID;
 }
 
 vector <Item*> ItemDAO::getItemsByRest(int restID) const {

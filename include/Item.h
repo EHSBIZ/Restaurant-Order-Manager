@@ -25,6 +25,7 @@ class Item {
         void setAvailable(bool a);
         void setCost(double c);
         void setInfo(string i);
+        void setID(int ID);
 
         virtual ~Item();
 };

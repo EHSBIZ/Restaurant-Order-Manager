@@ -488,10 +488,13 @@ void Manager::editRestaurantInfo(int choice) {
 }
 
 void Manager::addToRestMenu(Item* item) {
-    myRest->addMenuItem(item);
-
     ItemDAO itemDAO(*connect);
-    itemDAO.addItem(item, myRest->getID());
+    int realID = itemDAO.addItem(item, myRest->getID());
+
+    if (realID != -1)
+        item->setID(realID);
+
+    myRest->addMenuItem(item);
 }
 
 void Manager::remFromRestMenu(int itemID) {

@@ -12,7 +12,7 @@ class ItemDAO {
     public:
         ItemDAO(DatabaseConnection& cn);
 
-        bool addItem(Item* item, int restID);
+        int addItem(Item* item, int restID);
         vector <Item*> getItemsByRest(int restID) const;
         bool updateItem(Item* item);
         bool deleteItem(int itemID);

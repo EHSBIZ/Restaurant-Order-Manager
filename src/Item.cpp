@@ -40,6 +40,10 @@ void Item::setInfo(string i) {
     itemInfo = i;
 }
 
+void Item::setID(int ID) {
+    itemID = ID;
+}
+
 Food::Food(int id, string n, string i, double c, string t, bool av, int fpt)
 : Item(id, n, i, c, t, av) , foodPreTime(fpt) {}
 
