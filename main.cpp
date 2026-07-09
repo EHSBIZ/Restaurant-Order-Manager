@@ -152,7 +152,7 @@ int cnt_order = 10001;
 int cnt_restaurant = 10001;
 
 string name;
-string space[25];
+string space[40];
 
 string intWithSpace(int n, int sz) {
     string s = to_string(n);
@@ -167,10 +167,42 @@ string strWithSpace(string s, int sz) {
     return s + space[max(len, 0)];
 }
 
+vector <string> badges;
+string lastBadge;
+
+string printBadges() {
+    lastBadge = "";
+    if (badges.empty())
+        return "";
+
+    lastBadge = badges.back();
+    badges.pop_back();
+
+    return lastBadge;
+}
+
+string badgeColor(string s) {
+    if (s == "Frequent Buyer")
+        return "\033[32m";
+    
+    else if (s == "Loyal Customer")
+        return "\033[35m";
+    
+    else if (s == "Big Spender")
+        return "\033[33m";
+
+    else if (s == "Night Customer")
+        return "\033[94m";
+
+    else
+        return "\033[97m";
+}
+
 void customerSection(DatabaseConnection& db, int userID) {
     cout << Color::GREEN << "Hello " << name << 
     "! You have successfully logged in as customer!\n" << Color::RESET;
     Customer customer(name, userID, &db);
+    customer.updateBadges();
 
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
@@ -244,39 +276,59 @@ void customerSection(DatabaseConnection& db, int userID) {
         system("cls");
 
         string levelColor = customer.getLevelColor();
+        badges = customer.getBadges();
+
+        // test
+        badges.push_back("Frequent Buyer");
+        badges.push_back("Loyal Customer");
+        badges.push_back("Big Spender");
+        badges.push_back("Night Customer");
+
         
-        cout << Color::YELLOW 
+        string actionSecColor = Color::YELLOW;
+        string infoSecColor = Color::WHITE;
+        string badgeSecColor = Color::BLUE;
+        
+        cout << actionSecColor
              << " ------------- ACTIONS ------------- \n";
         cout << "| Enter your action's number:       |\n";
-        cout << " -----------------------------------    "
-        << Color::WHITE << 
-            " ----------- INFO ----------- \n" << Color::YELLOW;
 
-        cout << "| 1.Show restaurant's menu          |   "  << Color::WHITE 
-        << "| Name: " << levelColor << strWithSpace(name, 20) << Color::WHITE << " |\n" << Color::YELLOW;
+        cout << " -----------------------------------    "<< infoSecColor
+        << " ----------- INFO ----------- \n" << actionSecColor;
 
-        cout << "| 2.Add item to shopping cart       |   " << Color::WHITE 
-        << "| Level: " << levelColor << strWithSpace(customer.getCurrentLevel(), 19) << Color::WHITE << " |\n" << Color::YELLOW;
+        cout << "| 1.Show restaurant's menu          |   "  << infoSecColor
+        << "| Name: " << levelColor << strWithSpace(name, 20) << infoSecColor << " |\n" << actionSecColor;
 
-        cout << "| 3.Remove item from shopping cart  |   " << Color::WHITE 
-        << "| Points: " << intWithSpace(customer.getLoyaltyPoints(), 18) << " |\n" << Color::YELLOW;
+        cout << "| 2.Add item to shopping cart       |   " << infoSecColor
+        << "| Level: " << levelColor << strWithSpace(customer.getCurrentLevel(), 19) << infoSecColor << " |\n" << actionSecColor;
 
-        cout << "| 4.Show shopping cart              |   " << Color::WHITE 
-        << "| Points to next level: " << intWithSpace(customer.getPointstoNextLevel(), 4) << " |\n" << Color::YELLOW;
+        cout << "| 3.Remove item from shopping cart  |   " << infoSecColor
+        << "| Points: " << intWithSpace(customer.getLoyaltyPoints(), 18) << " |\n" << actionSecColor;
+
+        cout << "| 4.Show shopping cart              |   " << infoSecColor
+        << "| Points to next level: " << intWithSpace(customer.getPointstoNextLevel(), 4) << " |\n" << actionSecColor;
         
-        cout << "| 5.Clear shopping cart             |   " << Color::WHITE 
-        << " ---------------------------- \n" << Color::YELLOW;
+        cout << "| 5.Clear shopping cart             |   " << infoSecColor
+        << " ---------------------------- \n" << actionSecColor;
 
-        cout << "| 6.Finalize order                  |\n";
-        cout << "| 7.Get order history               |\n";
-        cout << "| 8.Exit                            |\n";
-        cout << " ----------------------------------- \n"; 
+        
+        cout << "| 6.Finalize order                  |   " << badgeSecColor
+        << " ---------- BADGES ---------- \n" << actionSecColor;
 
-        cout << "| Shopping cart total: " << customer.getTotalCost() << "$";
-        for (int i = 0; i < 19 - to_string(customer.getTotalCost()).length(); ++i)
-            cout << ' ';
-        cout << "|\n";
-        cout << " ----------------------------------- \n" << Color::RESET; 
+        cout << "| 7.Get order history               |   " <<badgeSecColor
+        << "| " << badgeColor(printBadges()) << strWithSpace(lastBadge, 26) << badgeSecColor << " |\n" << actionSecColor;
+        
+        cout << "| 8.Exit                            |   " << badgeSecColor
+        << "| " << badgeColor(printBadges()) << strWithSpace(lastBadge, 26) << badgeSecColor << " |\n" << actionSecColor;
+        
+        cout << " -----------------------------------    " << badgeSecColor
+        << "| " << badgeColor(printBadges()) << strWithSpace(lastBadge, 26) << badgeSecColor << " |\n" << actionSecColor;
+        
+        cout << "| Shopping cart total: " << intWithSpace(customer.getTotalCost(), 12) << " |   " << badgeSecColor
+        << "| " << badgeColor(printBadges()) << strWithSpace(lastBadge, 26) << badgeSecColor << " |\n" << actionSecColor;
+    
+        cout << " -----------------------------------    " << badgeSecColor
+        << " ---------------------------- \n" << Color::RESET;
 
         int action, itemID;
         action = getValidInt();
@@ -746,7 +798,7 @@ signed main() {
 
     space[1] = " ";
 
-    for (int i = 2; i <= 20; ++i)
+    for (int i = 2; i <= 35; ++i)
         space[i] = space[i - 1] + " ";
 
     //-------------------------------------------------------------//

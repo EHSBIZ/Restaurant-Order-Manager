@@ -438,6 +438,36 @@ string Customer::getLevelColor() const {
     return levelStrategy->getLevelColor();
 }
 
+void Customer::updateBadges() {
+    badges.clear();
+
+    if (orderHistory.size() >= 3)
+        badges.push_back("Frequent Buyer");
+
+    if (orderHistory.size() >= 10)
+        badges.push_back("Loyal Customer");
+
+    double total = 0;
+
+    for (auto order : orderHistory)
+        total += order->getTotalCost();
+
+    if (total > 1000)
+        badges.push_back("Big Spender");
+
+    time_t now = time(nullptr);
+
+    tm* local = localtime(&now);
+    int hour = local->tm_hour;
+
+    if (hour >= 20 || hour < 6)
+        badges.push_back("Night Customer");
+}
+
+const vector <string>& Customer::getBadges() const {
+    return badges;
+}
+
 Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 
 : User(n, ID), myRest(r), connect(cn) {}
 

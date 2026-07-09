@@ -31,6 +31,9 @@ class Customer : public User {
         MembershipLevel* levelStrategy;
         vector <string> levelHistory;
 
+        vector <string> badges;
+        vector <string> orderDates;
+
     public:
         Customer(string n, int ID, DatabaseConnection* cn);
         ~Customer();
@@ -56,6 +59,9 @@ class Customer : public User {
         void setMemberShipLevel(const string& level);
 
         string getLevelColor() const;
+
+        void updateBadges();
+        const vector <string>& getBadges() const;
 };
 
 class Manager : public User {
