@@ -216,6 +216,7 @@ void customerSection(DatabaseConnection& db, int userID) {
     Customer customer(name, userID, &db);
     customer.updateBadges();
     customer.checkAndIssueMonthlyCoupons();
+    customer.checkForDowngrade();
 
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
@@ -721,15 +722,16 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
         cout << "| 3.Report of system                |\n";
         cout << "| 4.Adjust user level/score         |\n";
         cout << "| 5.Show level change logs          |\n";
-        cout << "| 6.Exit                            |\n";
+        cout << "| 6.Run down graded check           |\n";
+        cout << "| 7.Exit                            |\n";
         cout << " ----------------------------------- \n" 
              << Color::RESET;
 
         int action;
         action = getValidInt();
 
-        while (action < 1 || action > 6) {
-            cout << Color::RED << "Try again! Enter from 1 to 6.\n" << Color::RESET;
+        while (action < 1 || action > 7) {
+            cout << Color::RED << "Try again! Enter from 1 to 7.\n" << Color::RESET;
             action = getValidInt();
         }
 
@@ -792,6 +794,9 @@ void systemAdminSection(DatabaseConnection& db, int userID) {
 
         else if (action == 5) 
             systemAdmin.showLevelChangeLogs();
+
+        else if (action == 6) 
+            systemAdmin.runDowngradeCheck();
 
         else
             break;

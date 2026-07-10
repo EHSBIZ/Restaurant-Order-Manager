@@ -65,6 +65,8 @@ class Customer : public User {
 
         void checkAndIssueMonthlyCoupons();
         void showCoupons() const;
+
+        void checkForDowngrade();
 };
 
 class Manager : public User {
@@ -98,6 +100,7 @@ class SystemAdmin : public User {
 
         void adjustUserPoints(int userID, int newP);
         void showLevelChangeLogs() const;
+        void runDowngradeCheck();
 };
 
 #endif

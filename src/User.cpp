@@ -529,6 +529,37 @@ void Customer::showCoupons() const {
     cout  << " ------------------------------ \n" << Color::RESET;
 }
 
+void Customer::checkForDowngrade() {
+    if (connect == nullptr)
+        return;
+
+    string cur = levelStrategy->getLevelName();
+
+    if (cur == "Normal")
+        return;
+
+    OrderDAO orderDAO(*connect);
+    int daysSince = orderDAO.getDaysSinceLastOrder(getID());
+
+    const int PERIOD = 30;
+
+    if (daysSince == -1 || daysSince >= PERIOD) {
+        MembershipLevel* down = nullptr;
+
+        if (cur == "VIP")
+            down = new GoldLevel();
+
+        else if (cur == "Gold")
+            down = new SilverLevel();
+
+        else if (cur == "Silver")
+            down = new NormalLevel();
+
+        if (down != nullptr)
+            setLevel(down);
+    }
+}
+
 Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 
 : User(n, ID), myRest(r), connect(cn) {}
 
@@ -881,4 +912,28 @@ void SystemAdmin::showLevelChangeLogs() const {
 
     if (!hasRecords)
         cout << Color::YELLOW << "No level change history found.\n" << Color::RESET;
+}
+
+void SystemAdmin::runDowngradeCheck() {
+    UserDAO userDAO(*connect);
+    vector <int> customerIDs = userDAO.getAllCustomerIDs();
+
+    int downCnt = 0;
+
+    for (int id : customerIDs) {
+        User* usr = userDAO.getUserByID(id);
+        Customer* cust = dynamic_cast <Customer*>(usr);
+
+        if (cust != nullptr) {
+            string before = cust->getCurrentLevel();
+            cust->checkForDowngrade();
+
+            if (cust->getCurrentLevel() != before)
+                downCnt++;
+        }
+
+        delete usr;
+    }
+
+    cout << Color::YELLOW << downCnt << " customer(s) were downgraded due to inactivity.\n" << Color::RESET;
 }

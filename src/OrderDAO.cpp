@@ -221,3 +221,22 @@ bool OrderDAO::hasNightOrder(int customerID) const {
     sqlite3_finalize(stmt);
     return found;
 }
+
+int OrderDAO::getDaysSinceLastOrder(int customerID) const {
+    string sql = "SELECT CAST(julianday('now','localtime') - julianday(MAX(order_date)) AS INTEGER) "
+                 "FROM orders WHERE customer_id = " + to_string(customerID) +
+                 " AND status != 'cancelled';";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    int days = -1;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) 
+        if (sqlite3_column_type(stmt, 0) != SQLITE_NULL)
+            days = sqlite3_column_int(stmt, 0);
+
+    sqlite3_finalize(stmt);
+
+    return days;
+}

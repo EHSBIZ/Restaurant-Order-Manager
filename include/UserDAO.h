@@ -28,6 +28,8 @@ class UserDAO {
         map <string, int> getLevelDistribution() const;
 
         string getUserRoleByID(int userID) const;
+
+        vector <int> getAllCustomerIDs() const;
 };
 
 #endif

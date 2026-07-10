@@ -180,3 +180,19 @@ string UserDAO::getUserRoleByID(int userID) const {
 
     return role;
 }
+
+vector <int> UserDAO::getAllCustomerIDs() const {
+    vector <int> ids;
+
+    string sql = "SELECT id FROM users WHERE role = 'customer';";
+
+    sqlite3_stmt* stmt;
+
+    sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) 
+        ids.push_back(sqlite3_column_int(stmt, 0));
+
+    sqlite3_finalize(stmt);
+    return ids;
+}
