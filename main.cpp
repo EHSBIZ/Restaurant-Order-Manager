@@ -390,7 +390,7 @@ void customerSection(DatabaseConnection& db, int userID) {
             customer.getOrderHistory();
 
         else if (action == 8) 
-            customer.ShowCoupons();
+            customer.showCoupons();
 
         else
             break;

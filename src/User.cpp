@@ -503,11 +503,11 @@ void Customer::checkAndIssueMonthlyCoupons() {
         couponDAO.issueCoupon(getID(), disPercent, code);
 
         cout << Color::GREEN << "You received a new coupon: " << code
-        << " (" << disPercent << "% off\n" << Color::RESET;
+        << " (" << disPercent << "% off)\n" << Color::RESET;
     }
 }
 
-void Customer::ShowCoupons() const {
+void Customer::showCoupons() const {
     if (connect == nullptr)
         return;
 
