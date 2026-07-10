@@ -227,9 +227,11 @@ void Customer::finalizeOrder(Restaurant* r) {
     newOrder->displayDetailedInvoice();
 
     totalCost = 0;
+
+    updateBadges();
 }
 
-void Customer::getOrderHistory() {
+void Customer::syncOrderHistory() {
     OrderDAO orderDAO(*connect);
     vector <Order*> dbOrders = orderDAO.getOrdersByCustomer(getID());
 
@@ -248,6 +250,10 @@ void Customer::getOrderHistory() {
         else
             delete dbOrder;
     }
+}
+
+void Customer::getOrderHistory() {
+    syncOrderHistory();
 
     if (orderHistory.empty()) {
         cout << Color::RED << "Oops! No orders found!\n" << Color::RESET;
@@ -439,6 +445,8 @@ string Customer::getLevelColor() const {
 }
 
 void Customer::updateBadges() {
+    syncOrderHistory();
+
     badges.clear();
 
     if (orderHistory.size() >= 3)
@@ -455,13 +463,12 @@ void Customer::updateBadges() {
     if (total > 1000)
         badges.push_back("Big Spender");
 
-    time_t now = time(nullptr);
+    if (connect != nullptr) {
+        OrderDAO orderDAO(*connect);
 
-    tm* local = localtime(&now);
-    int hour = local->tm_hour;
-
-    if (hour >= 20 || hour < 6)
-        badges.push_back("Night Customer");
+        if (orderDAO.hasNightOrder(getID()))
+            badges.push_back("Night Customer");
+    }
 }
 
 const vector <string>& Customer::getBadges() const {

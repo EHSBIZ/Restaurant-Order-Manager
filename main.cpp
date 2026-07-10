@@ -56,7 +56,7 @@ void createTables(DatabaseConnection& db) {
             customer_id INTEGER NOT NULL,
             restaurant_id INTEGER NOT NULL,
             status TEXT DEFAULT 'Preparing',
-            order_date TEXT DEFAULT CURRENT_TIMESTAMP,
+            order_date TEXT DEFAULT (datetime('now', 'localtime')),
             total_price REAL DEFAULT 0,
             base_price REAL DEFAULT 0,
             discount REAL DEFAULT 0,
@@ -86,12 +86,24 @@ void createTables(DatabaseConnection& db) {
         );
     )";
 
+    string createCoupons = R"(
+        CREATE TABLE IF NOT EXISTS coupons (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            code TEXT NOT NULL,
+            discount_percent REAL NOT NULL,
+            is_used INTEGER DEFAULT 0,
+            issued_date TEXT DEFAULT (datatime('now', 'localtime'))
+        );
+    )";
+
     db.execute(createRestaurants);
     db.execute(createUsers);
     db.execute(createItems);
     db.execute(createOrders);
     db.execute(createOrderItems);
     db.execute(createLevelHistory);
+    db.execute(createCoupons);
 }
 
 Item* findItemByID(Restaurant* rest, int itemID) {

@@ -203,3 +203,21 @@ bool OrderDAO::getOrderPointsInfo(int orderID, int& customerID, int& earnedPoint
     sqlite3_finalize(stmt);
     return found;
 }
+
+bool OrderDAO::hasNightOrder(int customerID) const {
+    string sql = "SELECT COUNT(*) FROM orders WHERE customer_id = " + to_string(customerID) +
+                 " AND status != 'cancelled' AND "
+                 "(CAST(strftime('%H', order_date) AS INTEGER) >= 20 "
+                 "OR CAST(strftime('%H', order_date) AS INTEGER) < 6);";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
+
+    bool found = false;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW)
+        found = (sqlite3_column_int(stmt, 0) > 0);
+
+    sqlite3_finalize(stmt);
+    return found;
+}

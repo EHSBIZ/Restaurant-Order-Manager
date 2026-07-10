@@ -44,6 +44,7 @@ class Customer : public User {
         double getTotalCost() const;
         
         void finalizeOrder(Restaurant* r);
+        void syncOrderHistory();
         void getOrderHistory();
 
         int getLoyaltyPoints() const;
