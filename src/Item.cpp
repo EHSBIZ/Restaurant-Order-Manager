@@ -1,7 +1,7 @@
 #include "../include/Item.h"
 
-Item::Item(int id, string n, string i, double c,  string t, bool av) 
-: itemID(id), itemName(n), itemInfo(i), itemCost(c), itemType(t), isAvailable(av) {}
+Item::Item(int id, string n, string i, double c, string t, bool av)
+    : itemID(id), itemName(n), itemInfo(i), itemCost(c), itemType(t), isAvailable(av) {}
 
 Item::~Item() {}
 
@@ -45,7 +45,7 @@ void Item::setID(int ID) {
 }
 
 Food::Food(int id, string n, string i, double c, string t, bool av, int fpt)
-: Item(id, n, i, c, t, av) , foodPreTime(fpt) {}
+    : Item(id, n, i, c, t, av), foodPreTime(fpt) {}
 
 Food::~Food() {}
 
@@ -54,12 +54,11 @@ int Food::getFoodPreTime() const {
 }
 
 Drink::Drink(int id, string n, string i, double c, string t, bool av, int dv)
-: Item(id, n, i, c, t, av), drinkVolume(dv) {}
+    : Item(id, n, i, c, t, av), drinkVolume(dv) {}
 
 int Drink::getDrinkVolume() const {
     return drinkVolume;
 }
 
-Other::Other(int id, string n, string i, double c, string t, bool av) 
-: Item(id, n, i, c, t, av) {}
-
+Other::Other(int id, string n, string i, double c, string t, bool av)
+    : Item(id, n, i, c, t, av) {}

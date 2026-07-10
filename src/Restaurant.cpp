@@ -2,12 +2,12 @@
 #include "../include/Order.h"
 #include "../include/Color.h"
 
-Restaurant::Restaurant(int id, string n, string ad, bool st, int pt, string pn, string inf) 
-: restaurantID(id), restaurantName(n), restaurantAddress(ad), restaurantStatus(st),
-  preparationTime(pt), restaurantPhoneNumber(pn), restaurantInfo(inf) {}
+Restaurant::Restaurant(int id, string n, string ad, bool st, int pt, string pn, string inf)
+    : restaurantID(id), restaurantName(n), restaurantAddress(ad), restaurantStatus(st),
+      preparationTime(pt), restaurantPhoneNumber(pn), restaurantInfo(inf) {}
 
 Restaurant::~Restaurant() {
-    for (auto item : menu) 
+    for (auto item : menu)
         delete item;
 }
 
@@ -54,7 +54,7 @@ void Restaurant::setStatus(bool s) {
 void Restaurant::setInfo(string i) {
     restaurantInfo = i;
 }
-   
+
 void Restaurant::setPrepTime(int pt) {
     preparationTime = pt;
 }
@@ -63,25 +63,27 @@ void Restaurant::setPhoneNumber(string pn) {
     restaurantPhoneNumber = pn;
 }
 
-const vector <Item*>& Restaurant::getMenu() const {
+const vector<Item *> &Restaurant::getMenu() const {
     return menu;
 }
 
 void Restaurant::displayMenu() const {
     if (menu.empty()) {
-        cout << Color::RED << "Oops! Menu is empty.\n" << Color::RESET;
+        cout << Color::RED << "Oops! Menu is empty.\n"
+             << Color::RESET;
         return;
     }
 
-    cout << Color::BLUE << "\n" << restaurantName << "'s menu: \n";
+    cout << Color::BLUE << "\n"
+         << restaurantName << "'s menu: \n";
     cout << "=======================================\n";
-    
+
     for (auto item : menu) {
-        cout <<  Color::BLUE << "ID: " << item->getID() << "\n";
-        cout <<  "Name: " << item->getName() << "\n";
-        cout <<  "Info: " << item->getInfo() << "\n";
-        cout <<  "Cost: " << item->getCost() << "$\n";
-        cout <<  "Type: " << item->getType() << "\n";
+        cout << Color::BLUE << "ID: " << item->getID() << "\n";
+        cout << "Name: " << item->getName() << "\n";
+        cout << "Info: " << item->getInfo() << "\n";
+        cout << "Cost: " << item->getCost() << "$\n";
+        cout << "Type: " << item->getType() << "\n";
 
         if (item->getAvailable())
             cout << Color::GREEN << "Available\n";
@@ -89,13 +91,15 @@ void Restaurant::displayMenu() const {
             cout << Color::RED << "Unavailable\n";
 
         if (item->getID() == menu[menu.size() - 1]->getID())
-            cout << Color::BLUE << "=======================================\n" << Color::RESET;
+            cout << Color::BLUE << "=======================================\n"
+                 << Color::RESET;
         else
-            cout << Color::BLUE << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
+            cout << Color::BLUE << "- - - - - - - - - - - - - - - - - - - -\n"
+                 << Color::RESET;
     }
 }
 
-void Restaurant::addMenuItem(Item* item) {
+void Restaurant::addMenuItem(Item *item) {
     menu.push_back(item);
 }
 
@@ -103,21 +107,23 @@ void Restaurant::remMenuItem(int itemID) {
 
     for (int i = 0; i < menu.size(); ++i)
         if (menu[i]->getID() == itemID) {
-            cout << Color::GREEN << menu[i]->getName() 
-            << " has been deleted from menu.\n" << Color::RESET;
+            cout << Color::GREEN << menu[i]->getName()
+                 << " has been deleted from menu.\n"
+                 << Color::RESET;
             delete menu[i];
             menu.erase(menu.begin() + i);
             return;
         }
 
-    cout << Color::RED << "Sorry! This item wasn't found.\n" << Color::RESET;
+    cout << Color::RED << "Sorry! This item wasn't found.\n"
+         << Color::RESET;
 }
 
-void Restaurant::addOrder(Order* o) {
+void Restaurant::addOrder(Order *o) {
     orders.push_back(o);
 }
 
-const vector <Order*>& Restaurant::getOrders() const {
+const vector<Order *> &Restaurant::getOrders() const {
     return orders;
 }
 
@@ -128,5 +134,6 @@ void Restaurant::setOrderStatus(int oid, string s) {
             return;
         }
 
-    cout << Color::RED << "Order not found!\n" << Color::RESET;
+    cout << Color::RED << "Order not found!\n"
+         << Color::RESET;
 }

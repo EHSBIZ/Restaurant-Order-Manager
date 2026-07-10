@@ -7,21 +7,20 @@ using namespace std;
 
 class DatabaseConnection {
     private:
-        sqlite3* database;
+        sqlite3 *database;
         string databasePath;
         bool isOpen;
 
     public:
-        DatabaseConnection(const string& path);
+        DatabaseConnection(const string &path);
         ~DatabaseConnection();
 
         bool open();
         void close();
         bool connection() const;
 
-        sqlite3* getDatabase() const;
-        bool execute(const string& sql);
-        
+        sqlite3 *getDatabase() const;
+        bool execute(const string &sql);
 };
 
 #endif

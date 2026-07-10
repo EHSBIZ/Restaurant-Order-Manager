@@ -1,6 +1,6 @@
 #include "../include/DatabaseConnection.h"
 
-DatabaseConnection::DatabaseConnection(const string& path) : databasePath(path) {}
+DatabaseConnection::DatabaseConnection(const string &path) : databasePath(path) {}
 
 DatabaseConnection::~DatabaseConnection() {
     close();
@@ -34,15 +34,15 @@ bool DatabaseConnection::connection() const {
     return isOpen && (database != nullptr);
 }
 
-sqlite3* DatabaseConnection::getDatabase() const {
+sqlite3 *DatabaseConnection::getDatabase() const {
     return database;
 }
 
-bool DatabaseConnection::execute(const string& sql) {
+bool DatabaseConnection::execute(const string &sql) {
     if (connection() == 0)
         return false;
 
-    char* errorMsg = nullptr;
+    char *errorMsg = nullptr;
 
     int rcode = sqlite3_exec(database, sql.c_str(), nullptr, nullptr, &errorMsg);
 
@@ -54,4 +54,3 @@ bool DatabaseConnection::execute(const string& sql) {
 
     return true;
 }
-

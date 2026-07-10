@@ -1,34 +1,34 @@
 #include "../include/ItemDAO.h"
 #include <sqlite3.h>
 
-ItemDAO::ItemDAO(DatabaseConnection& cn) : connect(cn) {}
+ItemDAO::ItemDAO(DatabaseConnection &cn) : connect(cn) {}
 
-int ItemDAO::addItem(Item* item, int restID) {
+int ItemDAO::addItem(Item *item, int restID) {
     string sql = "INSERT INTO items (restaurant_id, name, info, cost, type, is_available";
 
     if (item->getType() == "food") {
-        Food* food = dynamic_cast<Food*>(item);
+        Food *food = dynamic_cast<Food *>(item);
 
         sql += ", food_prep_time) VALUES (" + to_string(restID) + ", '" +
-               item->getName() + "', '" + item->getInfo() + "', " + 
+               item->getName() + "', '" + item->getInfo() + "', " +
                to_string(item->getCost()) + ", '" + item->getType() + "', " +
                to_string(item->getAvailable()) + ", " + to_string(food->getFoodPreTime()) + ");";
     }
 
     else if (item->getType() == "drink") {
-        Drink* drink = dynamic_cast<Drink*>(item);
+        Drink *drink = dynamic_cast<Drink *>(item);
 
         sql += ", drink_volume) VALUES (" + to_string(restID) + ", '" +
-               item->getName() + "', '" + item->getInfo() +  "', " + 
+               item->getName() + "', '" + item->getInfo() + "', " +
                to_string(item->getCost()) + ", '" + item->getType() + "', " +
                to_string(item->getAvailable()) + ", " + to_string(drink->getDrinkVolume()) + ");";
-            }
-            
+    }
+
     else {
         sql += ") VALUES (" + to_string(restID) + ", '" +
-                item->getName() + "', '" + item->getInfo() +  "', " + 
-                to_string(item->getCost()) + ", '" + item->getType() + "', " +
-                to_string(item->getAvailable()) + ");";
+               item->getName() + "', '" + item->getInfo() + "', " +
+               to_string(item->getCost()) + ", '" + item->getType() + "', " +
+               to_string(item->getAvailable()) + ");";
     }
 
     if (!connect.execute(sql))
@@ -36,7 +36,7 @@ int ItemDAO::addItem(Item* item, int restID) {
 
     string idSql = "SELECT last_insert_rowid();";
 
-    sqlite3_stmt* stmt;
+    sqlite3_stmt *stmt;
     sqlite3_prepare_v2(connect.getDatabase(), idSql.c_str(), -1, &stmt, nullptr);
 
     int lastID = -1;
@@ -49,25 +49,25 @@ int ItemDAO::addItem(Item* item, int restID) {
     return lastID;
 }
 
-vector <Item*> ItemDAO::getItemsByRest(int restID) const {
-    vector <Item*> items;
+vector<Item *> ItemDAO::getItemsByRest(int restID) const {
+    vector<Item *> items;
 
     string sql = "SELECT * FROM items WHERE restaurant_id = " + to_string(restID) + ";";
 
-    sqlite3_stmt* stmt;
+    sqlite3_stmt *stmt;
     sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         int id = sqlite3_column_int(stmt, 0);
-        string name = (const char*)sqlite3_column_text(stmt, 2);
-        string info = (const char*)sqlite3_column_text(stmt, 3);
+        string name = (const char *)sqlite3_column_text(stmt, 2);
+        string info = (const char *)sqlite3_column_text(stmt, 3);
         double cost = sqlite3_column_double(stmt, 4);
-        string type = (const char*)sqlite3_column_text(stmt, 5);
+        string type = (const char *)sqlite3_column_text(stmt, 5);
         bool available = sqlite3_column_int(stmt, 6);
         int prepTime = sqlite3_column_int(stmt, 7);
         int volume = sqlite3_column_int(stmt, 8);
 
-        Item* item = nullptr;
+        Item *item = nullptr;
 
         if (type == "food")
             item = new Food(id, name, info, cost, type, available, prepTime);
@@ -75,7 +75,7 @@ vector <Item*> ItemDAO::getItemsByRest(int restID) const {
         else if (type == "drink")
             item = new Drink(id, name, info, cost, type, available, volume);
 
-        else 
+        else
             item = new Other(id, name, info, cost, type, available);
 
         items.push_back(item);
@@ -86,7 +86,7 @@ vector <Item*> ItemDAO::getItemsByRest(int restID) const {
     return items;
 }
 
-bool ItemDAO::updateItem(Item* item) {
+bool ItemDAO::updateItem(Item *item) {
     string sql = "UPDATE items SET name = '" + item->getName() +
                  "', info = '" + item->getInfo() +
                  "', cost = " + to_string(item->getCost()) +
@@ -109,19 +109,19 @@ bool ItemDAO::changeAvailability(int itemID, bool available) {
     return connect.execute(sql);
 }
 
-Item* ItemDAO::getItemById(int itemID) const {
+Item *ItemDAO::getItemById(int itemID) const {
     string sql = "SELECT * FROM items WHERE id = " + to_string(itemID) + ";";
 
-    sqlite3_stmt* stmt;
+    sqlite3_stmt *stmt;
     sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
-    Item* item = nullptr;
+    Item *item = nullptr;
 
     if (sqlite3_step(stmt) == SQLITE_ROW) {
         int id = sqlite3_column_int(stmt, 0);
-        string name = (const char*)sqlite3_column_text(stmt, 2);
-        string info = (const char*)sqlite3_column_text(stmt, 3);
+        string name = (const char *)sqlite3_column_text(stmt, 2);
+        string info = (const char *)sqlite3_column_text(stmt, 3);
         double cost = sqlite3_column_double(stmt, 4);
-        string type = (const char*)sqlite3_column_text(stmt, 5);
+        string type = (const char *)sqlite3_column_text(stmt, 5);
         bool available = sqlite3_column_int(stmt, 6);
         int prepTime = sqlite3_column_int(stmt, 7);
         int volume = sqlite3_column_int(stmt, 8);
@@ -132,7 +132,7 @@ Item* ItemDAO::getItemById(int itemID) const {
         else if (type == "drink")
             item = new Drink(id, name, info, cost, type, available, volume);
 
-        else 
+        else
             item = new Other(id, name, info, cost, type, available);
     }
 

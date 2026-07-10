@@ -15,9 +15,9 @@ class Restaurant {
         int preparationTime;
         string restaurantPhoneNumber;
         string restaurantInfo;
-        vector <Item*> menu;
-        vector <Order*> orders;
-        
+        vector<Item *> menu;
+        vector<Order *> orders;
+
     public:
         Restaurant(int id, string n, string ad, bool st, int pt, string pn, string inf);
         ~Restaurant();
@@ -38,13 +38,13 @@ class Restaurant {
         void setPrepTime(int pt);
         void setPhoneNumber(string pn);
 
-        const vector <Item*>& getMenu() const;
+        const vector<Item *> &getMenu() const;
         void displayMenu() const;
-        void addMenuItem(Item* item);
+        void addMenuItem(Item *item);
         void remMenuItem(int itemID);
 
-        void addOrder(Order* o);
-        const vector <Order*>& getOrders() const;
+        void addOrder(Order *o);
+        const vector<Order *> &getOrders() const;
         void setOrderStatus(int oid, string s);
 };
 

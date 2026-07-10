@@ -14,7 +14,6 @@ class MembershipLevel {
         virtual ~MembershipLevel();
 };
 
-// 0 point
 class NormalLevel : public MembershipLevel {
     public: 
         double getDiscount() const override;
@@ -25,7 +24,6 @@ class NormalLevel : public MembershipLevel {
         string getLevelColor() const override;
 };
 
-// 100 point
 class SilverLevel : public MembershipLevel {
     public: 
         double getDiscount() const override;
@@ -36,7 +34,6 @@ class SilverLevel : public MembershipLevel {
         string getLevelColor() const override;
 };
 
-// 300 point
 class GoldLevel : public MembershipLevel {
     public: 
         double getDiscount() const override;
@@ -47,7 +44,6 @@ class GoldLevel : public MembershipLevel {
         string getLevelColor() const override;
 };
 
-// 700 point
 class VIPLevel : public MembershipLevel {
     public: 
         double getDiscount() const override;

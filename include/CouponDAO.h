@@ -6,14 +6,14 @@ using namespace std;
 
 class CouponDAO {
     private:
-        DatabaseConnection& connect;
+        DatabaseConnection &connect;
 
     public:
-        CouponDAO(DatabaseConnection& cn);
+        CouponDAO(DatabaseConnection &cn);
 
         int getIssuedCountofMonth(int userID) const;
-        bool issueCoupon(int userID, double disPercent, const string& code);
-        vector <pair <int, double>> getUnusedCoup(int userID) const;
+        bool issueCoupon(int userID, double disPercent, const string &code);
+        vector<pair<int, double>> getUnusedCoup(int userID) const;
         bool useCoupon(int couponID);
 };
 

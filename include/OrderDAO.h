@@ -7,26 +7,24 @@
 
 class OrderDAO {
     private:
-        DatabaseConnection& connect;
+        DatabaseConnection &connect;
 
     public:
-        OrderDAO(DatabaseConnection& cn);
+        OrderDAO(DatabaseConnection &cn);
 
-        int saveOrder(Order* order);
+        int saveOrder(Order *order);
+        Order *getOrder(int orderID) const;
 
-        Order* getOrder(int orderID) const;
-
-        vector <Order*> getOrdersByRestaurant(int restID) const;
-        vector <Order*> getOrdersByCustomer(int customerID) const;
+        vector<Order *> getOrdersByRestaurant(int restID) const;
+        vector<Order *> getOrdersByCustomer(int customerID) const;
 
         bool deleteOrder(int orderID);
-        bool updateOrderStatus(int ID, string& s);
+        bool updateOrderStatus(int ID, string &s);
         bool saveOrderItem(int orderID, int itemID, int count, double price);
 
-        vector <pair<int, int>> getOrderItems(int orderID) const;
-        bool getOrderPointsInfo(int orderID, int& customerID, int& earnedPoints) const;
+        vector<pair<int, int>> getOrderItems(int orderID) const;
+        bool getOrderPointsInfo(int orderID, int &customerID, int &earnedPoints) const;
         bool hasNightOrder(int customerID) const;
-
         int getDaysSinceLastOrder(int customerID) const;
 };
 

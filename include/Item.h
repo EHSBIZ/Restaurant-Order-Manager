@@ -21,7 +21,6 @@ class Item {
         double getCost() const;
         bool getAvailable() const;
         string getType() const;
-
         void setAvailable(bool a);
         void setCost(double c);
         void setInfo(string i);
@@ -38,7 +37,6 @@ class Food : public Item {
         Food(int id, string n, string i, double c, string t, bool av, int fpt);
         int getFoodPreTime() const;
         ~Food() override;
-
 };
 
 class Drink : public Item {
@@ -48,15 +46,11 @@ class Drink : public Item {
     public:
         Drink(int id, string n, string i, double c, string t, bool av, int dv);
         int getDrinkVolume() const;
-
 };
 
 class Other : public Item {
-    private:
-
     public:
         Other(int id, string n, string i, double c, string t, bool av);
-
 };
 
 #endif

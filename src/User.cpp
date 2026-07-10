@@ -12,27 +12,29 @@ int getValInt() {
     while (true) {
         cin >> value;
 
-        if (!cin.fail()) 
+        if (!cin.fail())
             return value;
 
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << Color::RED << "Invalid input! Please enter a number.\n" << Color::RESET;
+        cout << Color::RED << "Invalid input! Please enter a number.\n"
+             << Color::RESET;
     }
 }
 
 double getValDouble() {
     double value;
-    
+
     while (true) {
         cin >> value;
-    
-        if (!cin.fail()) 
+
+        if (!cin.fail())
             return value;
-    
+
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << Color::RED << "Invalid input! Please enter a number.\n" << Color::RESET;
+        cout << Color::RED << "Invalid input! Please enter a number.\n"
+             << Color::RESET;
     }
 }
 
@@ -46,8 +48,8 @@ int User::getID() const {
     return userID;
 }
 
-Customer::Customer(string n, int ID, DatabaseConnection* cn) 
-: User(n, ID), connect(cn), totalCost(0) {
+Customer::Customer(string n, int ID, DatabaseConnection *cn)
+    : User(n, ID), connect(cn), totalCost(0) {
 
     if (ID < 1) {
         loyaltyPoints = 0;
@@ -55,16 +57,15 @@ Customer::Customer(string n, int ID, DatabaseConnection* cn)
         return;
     }
 
-    string sql = "SELECT loyalty_points, membership_level FROM users WHERE id = "
-     + to_string(ID) + ";";
+    string sql = "SELECT loyalty_points, membership_level FROM users WHERE id = " + to_string(ID) + ";";
 
-    sqlite3_stmt* stmt;
+    sqlite3_stmt *stmt;
 
     sqlite3_prepare_v2(connect->getDatabase(), sql.c_str(), -1, &stmt, nullptr);
 
     if (sqlite3_step(stmt) == SQLITE_ROW) {
         loyaltyPoints = sqlite3_column_int(stmt, 0);
-        string loadedLevel = (const char*)sqlite3_column_text(stmt, 1);
+        string loadedLevel = (const char *)sqlite3_column_text(stmt, 1);
 
         if (loadedLevel == "Silver")
             levelStrategy = new SilverLevel();
@@ -89,69 +90,79 @@ Customer::~Customer() {
         delete order;
 
     delete levelStrategy;
-    
+
     levelHistory.clear();
     orderHistory.clear();
     shoppingCart.clear();
 }
 
-void Customer::addToSC(Item* item) {
+void Customer::addToSC(Item *item) {
     shoppingCart.push_back(item);
     totalCost += item->getCost();
-    cout << Color::GREEN << item->getName() << " added successfully!\n" << Color::RESET;
+    cout << Color::GREEN << item->getName() << " added successfully!\n"
+         << Color::RESET;
 }
 
 void Customer::removeFromSC(int ItemID) {
     for (int i = 0; i < shoppingCart.size(); ++i)
         if (shoppingCart[i]->getID() == ItemID) {
             totalCost -= shoppingCart[i]->getCost();
-            cout << Color::GREEN << shoppingCart[i]->getName() 
-            << " removed from Shopping Cart.\n" << Color::RESET;
+            cout << Color::GREEN << shoppingCart[i]->getName()
+                 << " removed from Shopping Cart.\n"
+                 << Color::RESET;
             shoppingCart.erase(shoppingCart.begin() + i);
             return;
         }
-        
-    cout << Color::RED << "Sorry! This item wasn't found.\n" << Color::RESET;
+
+    cout << Color::RED << "Sorry! This item wasn't found.\n"
+         << Color::RESET;
 }
 
 void Customer::showSC() const {
-    if(shoppingCart.empty()) {
-        cout << Color::RED << "Oops! Shopping Cart is empty.\n" << Color::RESET;
+    if (shoppingCart.empty()) {
+        cout << Color::RED << "Oops! Shopping Cart is empty.\n"
+             << Color::RESET;
         return;
     }
 
-    cout << Color::BLUE << "\n" << getName() << "'s Shopping Cart: \n";
-    cout << "=======================================\n" << Color::RESET;
-    
+    cout << Color::BLUE << "\n"
+         << getName() << "'s Shopping Cart: \n";
+    cout << "=======================================\n"
+         << Color::RESET;
+
     for (auto item : shoppingCart) {
-        cout <<  Color::BLUE << "ID: " << item->getID() << "\n";
-        cout <<  "Name: " << item->getName() << "\n";
-        cout <<  "Info: " << item->getInfo() << "\n";
-        cout <<  "Cost: " << item->getCost() << "$\n";
-        cout <<  "Type: " << item->getType() << "\n";
-        cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
+        cout << Color::BLUE << "ID: " << item->getID() << "\n";
+        cout << "Name: " << item->getName() << "\n";
+        cout << "Info: " << item->getInfo() << "\n";
+        cout << "Cost: " << item->getCost() << "$\n";
+        cout << "Type: " << item->getType() << "\n";
+        cout << "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
 
         if (item->getID() == shoppingCart[shoppingCart.size() - 1]->getID())
-            cout << "=======================================\n" << Color::RESET;
+            cout << "=======================================\n"
+                 << Color::RESET;
         else
-            cout << "- - - - - - - - - - - - - - - - - - - -\n" << Color::RESET;
+            cout << "- - - - - - - - - - - - - - - - - - - -\n"
+                 << Color::RESET;
     }
 }
 
 void Customer::clearSC() {
     shoppingCart.clear();
     totalCost = 0;
-    cout << Color::GREEN <<"Shopping Cart cleared successfully!\n" << Color::RESET;
+    cout << Color::GREEN << "Shopping Cart cleared successfully!\n"
+         << Color::RESET;
 }
 
 double Customer::getTotalCost() const {
     return totalCost;
 }
 
-void Customer::finalizeOrder(Restaurant* r) {
+void Customer::finalizeOrder(Restaurant *r) {
     if (shoppingCart.empty()) {
-        cout << Color::RED 
-        << "Oops! Shopping Cart is empty, please add some items.\n" << Color::RESET;
+        cout << Color::RED
+             << "Oops! Shopping Cart is empty, please add some items.\n"
+             << Color::RESET;
         return;
     }
 
@@ -168,14 +179,13 @@ void Customer::finalizeOrder(Restaurant* r) {
 
     int earnedPoints = (int)(basePrice * levelStrategy->getMultiplier());
 
-    Order* newOrder = new Order(this, r);
+    Order *newOrder = new Order(this, r);
 
     newOrder->setBasePrice(basePrice);
     newOrder->setDiscount(discountPercent);
     newOrder->setShippingCost(shippingCost);
     newOrder->setEarnedPoints(earnedPoints);
     newOrder->setLevelAtOrder(levelStrategy->getLevelName());
-
 
     for (auto item : shoppingCart)
         newOrder->addItem(item);
@@ -187,19 +197,16 @@ void Customer::finalizeOrder(Restaurant* r) {
 
     int realOrderID = orderDAO.saveOrder(newOrder);
 
-    if(realOrderID != -1)
+    if (realOrderID != -1)
         newOrder->setOrderID(realOrderID);
 
-    // for(auto item : shoppingCart)
-    //     orderDAO.saveOrderItem(realOrderID, item->getID(), 1, item->getCost());
-
-    map <int, int> itemCnt;
+    map<int, int> itemCnt;
 
     for (auto item : shoppingCart)
         itemCnt[item->getID()]++;
 
-    for (auto& [itemID, count] : itemCnt) {
-        Item* itemPtr = nullptr;
+    for (auto &[itemID, count] : itemCnt) {
+        Item *itemPtr = nullptr;
 
         for (auto item : shoppingCart)
             if (item->getID() == itemID) {
@@ -221,8 +228,9 @@ void Customer::finalizeOrder(Restaurant* r) {
     UserDAO userDAO(*connect);
     userDAO.updateUserLevel(getID(), loyaltyPoints, levelStrategy->getLevelName());
 
-    cout << Color::GREEN << "Your order with the number " << newOrder->getOrderID() 
-    << " has been registered.\n" << Color::RESET;
+    cout << Color::GREEN << "Your order with the number " << newOrder->getOrderID()
+         << " has been registered.\n"
+         << Color::RESET;
     newOrder->display();
 
     newOrder->displayDetailedInvoice();
@@ -234,7 +242,7 @@ void Customer::finalizeOrder(Restaurant* r) {
 
 void Customer::syncOrderHistory() {
     OrderDAO orderDAO(*connect);
-    vector <Order*> dbOrders = orderDAO.getOrdersByCustomer(getID());
+    vector<Order *> dbOrders = orderDAO.getOrdersByCustomer(getID());
 
     for (auto dbOrder : dbOrders) {
         bool found = 0;
@@ -257,7 +265,8 @@ void Customer::getOrderHistory() {
     syncOrderHistory();
 
     if (orderHistory.empty()) {
-        cout << Color::RED << "Oops! No orders found!\n" << Color::RESET;
+        cout << Color::RED << "Oops! No orders found!\n"
+             << Color::RESET;
         return;
     }
 
@@ -266,37 +275,38 @@ void Customer::getOrderHistory() {
     int counter = 1;
 
     cout << Color::BLUE << getName() << "'s order history: \n";
-    
-    cout << "=====================================\n" << Color::RESET;
 
-    for(auto Order : orderHistory) {
+    cout << "=====================================\n"
+         << Color::RESET;
+
+    for (auto Order : orderHistory) {
         if (counter == 1)
             cout << Color::BLUE << "1st order:\n";
         else if (counter == 2)
             cout << Color::BLUE << "2nd order:\n";
         else if (counter == 3)
             cout << Color::BLUE << "3rd order:\n";
-        else 
+        else
             cout << Color::BLUE << counter << "th order:\n";
 
         cout << "Order's ID: " << Order->getOrderID() << "\n";
         cout << "Order's status: " << Order->getStatus() << "\n";
         cout << "Order's total cost: " << Order->getTotalCost() << "$\n";
         cout << "- - - - - - - - - - - - - - - - - - -\n";
-        
+
         for (auto item : Order->getItems()) {
-            cout <<  "ID: " << item->getID() << "\n";
-            cout <<  "Name: " << item->getName() << "\n";
-            cout <<  "Info: " << item->getInfo() << "\n";
-            cout <<  "Cost: " << item->getCost() << "$\n";
-            cout <<  "Type: " << item->getType() << "\n";
-            // cout <<  "Is available: " << (item->getAvailable() ? "YES" : "NO") << "\n";
+            cout << "ID: " << item->getID() << "\n";
+            cout << "Name: " << item->getName() << "\n";
+            cout << "Info: " << item->getInfo() << "\n";
+            cout << "Cost: " << item->getCost() << "$\n";
+            cout << "Type: " << item->getType() << "\n";
 
             if (item->getID() != Order->getItems()[Order->getItems().size() - 1]->getID())
                 cout << "- - - - - - - - - - - - - - - - - - -\n";
         }
 
-        cout << "=====================================\n" << Color::RESET;
+        cout << "=====================================\n"
+             << Color::RESET;
 
         counter++;
     }
@@ -333,7 +343,7 @@ void Customer::addPoints(int p) {
     updateLevel();
 }
 
-void Customer::setLevel(MembershipLevel* newLevel) {
+void Customer::setLevel(MembershipLevel *newLevel) {
     if (newLevel == nullptr)
         return;
 
@@ -347,11 +357,13 @@ void Customer::setLevel(MembershipLevel* newLevel) {
 
         if (isUp)
             cout << Color::GREEN << "Congratulations! You've been upgraded to "
-            << newLevelName << " level!\n" << Color::RESET;
-            
+                 << newLevelName << " level!\n"
+                 << Color::RESET;
+
         else
             cout << Color::YELLOW << "Your membership level has been downgraded to "
-            << newLevelName << ".\n" << Color::RESET;
+                 << newLevelName << ".\n"
+                 << Color::RESET;
 
         UserDAO userDAO(*connect);
         userDAO.updateUserLevel(getID(), loyaltyPoints, newLevelName);
@@ -363,7 +375,7 @@ void Customer::setLevel(MembershipLevel* newLevel) {
 }
 
 void Customer::updateLevel() {
-    MembershipLevel* newLevel = nullptr;
+    MembershipLevel *newLevel = nullptr;
 
     int points = loyaltyPoints;
 
@@ -373,7 +385,7 @@ void Customer::updateLevel() {
         newLevel = new GoldLevel();
     else if (points >= 100)
         newLevel = new SilverLevel();
-    else 
+    else
         newLevel = new NormalLevel();
 
     if (levelStrategy->getLevelName() != newLevel->getLevelName())
@@ -384,18 +396,17 @@ void Customer::updateLevel() {
 }
 
 void Customer::showLevelInfo() const {
-    cout << Color::BLUE 
-    <<  "\n---------- LEVEL INFO ----------"
-    <<  "\nLevel: " << levelStrategy->getLevelName()
-    <<  "\nPoints: " << loyaltyPoints
-    <<  "\nMultiplier: " << levelStrategy->getMultiplier()
-    << "x\nDiscount: " << levelStrategy->getDiscount()
-    << "%\nShipping: " << levelStrategy->getShippingCost()
-    << "$\n";
+    cout << Color::BLUE
+         << "\n---------- LEVEL INFO ----------"
+         << "\nLevel: " << levelStrategy->getLevelName()
+         << "\nPoints: " << loyaltyPoints
+         << "\nMultiplier: " << levelStrategy->getMultiplier()
+         << "x\nDiscount: " << levelStrategy->getDiscount()
+         << "%\nShipping: " << levelStrategy->getShippingCost()
+         << "$\n";
 
     int nxtLvlPoints = 0;
     string nxtLvlName = "MAX";
-
 
     if (loyaltyPoints < 100) {
         nxtLvlPoints = 100 - loyaltyPoints;
@@ -412,20 +423,21 @@ void Customer::showLevelInfo() const {
         nxtLvlName = "VIP";
     }
 
-    if (nxtLvlPoints > 0) 
+    if (nxtLvlPoints > 0)
         cout << "Next level: " << nxtLvlName
-        << " (need " << nxtLvlPoints << " more points)\n";
+             << " (need " << nxtLvlPoints << " more points)\n";
     else
         cout << "Congratulations! You're at the highest level!\n";
 
-    cout << "--------------------------------\n" << Color::RESET;
+    cout << "--------------------------------\n"
+         << Color::RESET;
 }
 
 void Customer::setLoyaltyPoints(int p) {
     loyaltyPoints = p;
 }
 
-void Customer::setMemberShipLevel(const string& level) {
+void Customer::setMemberShipLevel(const string &level) {
     delete levelStrategy;
 
     if (level == "Silver")
@@ -472,7 +484,7 @@ void Customer::updateBadges() {
     }
 }
 
-const vector <string>& Customer::getBadges() const {
+const vector<string> &Customer::getBadges() const {
     return badges;
 }
 
@@ -487,13 +499,13 @@ void Customer::checkAndIssueMonthlyCoupons() {
 
     string level = levelStrategy->getLevelName();
 
-    if (level == "Silver") 
+    if (level == "Silver")
         count = 1, disPercent = 10;
-    else if (level == "Gold") 
+    else if (level == "Gold")
         count = 1, disPercent = 15;
-    else if (level == "VIP") 
+    else if (level == "VIP")
         count = 3, disPercent = 20;
-    else 
+    else
         return;
 
     int alrdIssued = couponDAO.getIssuedCountofMonth(getID());
@@ -503,7 +515,8 @@ void Customer::checkAndIssueMonthlyCoupons() {
         couponDAO.issueCoupon(getID(), disPercent, code);
 
         cout << Color::GREEN << "You received a new coupon: " << code
-        << " (" << disPercent << "% off)\n" << Color::RESET;
+             << " (" << disPercent << "% off)\n"
+             << Color::RESET;
     }
 }
 
@@ -516,17 +529,19 @@ void Customer::showCoupons() const {
     auto coupons = couponDAO.getUnusedCoup(getID());
 
     if (coupons.empty()) {
-        cout << Color::RED << "You have no unused coupons.\n" << Color::RESET;
+        cout << Color::RED << "You have no unused coupons.\n"
+             << Color::RESET;
 
         return;
     }
 
     cout << Color::YELLOW << "\n -------- YOUR COUPONS -------- \n";
 
-    for(auto& [cpID, cpDis] : coupons)
+    for (auto &[cpID, cpDis] : coupons)
         cout << "Coupon ID: " << cpID << "| Discount: " << cpDis << "%\n";
 
-    cout  << " ------------------------------ \n" << Color::RESET;
+    cout << " ------------------------------ \n"
+         << Color::RESET;
 }
 
 void Customer::checkForDowngrade() {
@@ -544,7 +559,7 @@ void Customer::checkForDowngrade() {
     const int PERIOD = 30;
 
     if (daysSince == -1 || daysSince >= PERIOD) {
-        MembershipLevel* down = nullptr;
+        MembershipLevel *down = nullptr;
 
         if (cur == "VIP")
             down = new GoldLevel();
@@ -560,18 +575,18 @@ void Customer::checkForDowngrade() {
     }
 }
 
-Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 
-: User(n, ID), myRest(r), connect(cn) {}
+Manager::Manager(string n, int ID, Restaurant *r, DatabaseConnection *cn)
+    : User(n, ID), myRest(r), connect(cn) {}
 
 void Manager::editRestaurantInfo(int choice) {
-    if (choice == 1) { 
+    if (choice == 1) {
         cout << "Enter new name: \n";
         string newName;
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
         getline(cin, newName);
         myRest->setName(newName);
     }
-    
+
     else if (choice == 2) {
         cout << "Enter new address: \n";
         string newAddress;
@@ -579,14 +594,14 @@ void Manager::editRestaurantInfo(int choice) {
         getline(cin, newAddress);
         myRest->setAddress(newAddress);
     }
-    
+
     else if (choice == 3) {
         cout << "Enter new preparation time: \n";
         int newPrepTime;
         newPrepTime = getValInt();
         myRest->setPrepTime(newPrepTime);
     }
-    
+
     else if (choice == 4) {
         cout << "Enter new phone number: \n";
         string newPN;
@@ -594,7 +609,7 @@ void Manager::editRestaurantInfo(int choice) {
         getline(cin, newPN);
         myRest->setPhoneNumber(newPN);
     }
-    
+
     else {
         cout << "Enter new description: \n";
         string newDesc;
@@ -606,10 +621,11 @@ void Manager::editRestaurantInfo(int choice) {
     RestaurantDAO restDAO(*connect);
     restDAO.updateRestaurant(*myRest);
 
-    cout << Color::GREEN << "Information successfully edited!\n" << Color::RESET;
+    cout << Color::GREEN << "Information successfully edited!\n"
+         << Color::RESET;
 }
 
-void Manager::addToRestMenu(Item* item) {
+void Manager::addToRestMenu(Item *item) {
     ItemDAO itemDAO(*connect);
     int realID = itemDAO.addItem(item, myRest->getID());
 
@@ -628,7 +644,7 @@ void Manager::remFromRestMenu(int itemID) {
 
 void Manager::editMenuItem(int itemID, int choice) {
     ItemDAO itemDAO(*connect);
-    Item* myItem = nullptr;
+    Item *myItem = nullptr;
 
     for (auto item : myRest->getMenu())
         if (item->getID() == itemID) {
@@ -637,7 +653,8 @@ void Manager::editMenuItem(int itemID, int choice) {
         }
 
     if (!myItem) {
-        cout << Color::RED << "Oops! Item not found.\n" << Color::RESET;
+        cout << Color::RED << "Oops! Item not found.\n"
+             << Color::RESET;
         return;
     }
 
@@ -660,32 +677,36 @@ void Manager::editMenuItem(int itemID, int choice) {
 
     else {
         cout << "Is available? (1 for yes and 0 for no): \n";
-        bool avail; 
+        bool avail;
         avail = getValInt();
         myItem->setAvailable(avail);
         itemDAO.changeAvailability(itemID, avail);
     }
 
-    cout << Color::GREEN << "Item successfully edited!\n" << Color::RESET;
+    cout << Color::GREEN << "Item successfully edited!\n"
+         << Color::RESET;
 }
 
 void Manager::getOrders() const {
     OrderDAO orderDAO(*connect);
-    vector <Order*> dbOrders = orderDAO.getOrdersByRestaurant(myRest->getID());
+    vector<Order *> dbOrders = orderDAO.getOrdersByRestaurant(myRest->getID());
 
     if (dbOrders.empty()) {
-        cout << Color::RED << "Oops! No orders found!\n" << Color::RESET;
+        cout << Color::RED << "Oops! No orders found!\n"
+             << Color::RESET;
         return;
     }
 
     cout << Color::BLUE << myRest->getName() << "'s restaurant orders:\n";
-    cout << "------------------------------\n" << Color::RESET;
-    
+    cout << "------------------------------\n"
+         << Color::RESET;
+
     for (auto order : dbOrders) {
         cout << Color::BLUE << "Order ID: " << order->getOrderID() << "\n";
         cout << "Customer: " << order->getCustomer()->getName() << "\n";
         cout << "Status: " << order->getStatus() << "\n";
-        cout << "------------------------------\n" << Color::RESET;
+        cout << "------------------------------\n"
+             << Color::RESET;
     }
 
     for (auto order : dbOrders) {
@@ -697,7 +718,7 @@ void Manager::getOrders() const {
 void Manager::updateOrder(int orderID, string s) {
     OrderDAO orderDAO(*connect);
 
-    Order* exis = orderDAO.getOrder(orderID);
+    Order *exis = orderDAO.getOrder(orderID);
 
     string oldStat = (exis != nullptr) ? exis->getStatus() : "";
 
@@ -711,8 +732,8 @@ void Manager::updateOrder(int orderID, string s) {
         if (orderDAO.getOrderPointsInfo(orderID, customerID, earnedP) && earnedP > 0) {
             UserDAO userDAO(*connect);
 
-            User* use = userDAO.getUserByID(customerID);
-            Customer* cust = dynamic_cast<Customer*>(use);
+            User *use = userDAO.getUserByID(customerID);
+            Customer *cust = dynamic_cast<Customer *>(use);
 
             if (cust != nullptr) {
                 int newP = cust->getLoyaltyPoints() - earnedP;
@@ -726,7 +747,8 @@ void Manager::updateOrder(int orderID, string s) {
                 userDAO.updateUserLevel(customerID, newP, cust->getCurrentLevel());
 
                 cout << Color::YELLOW << "Note: " << earnedP << " loyalty points have been deducted from "
-                << "the customer due to order cancellation.\n" << Color::RESET;
+                     << "the customer due to order cancellation.\n"
+                     << Color::RESET;
             }
 
             delete use;
@@ -734,11 +756,11 @@ void Manager::updateOrder(int orderID, string s) {
     }
 }
 
-Restaurant* Manager::getRestaurant() const {
+Restaurant *Manager::getRestaurant() const {
     return myRest;
 }
 
-SystemAdmin::SystemAdmin(string n, int ID, DatabaseConnection* cn) : User(n, ID) {
+SystemAdmin::SystemAdmin(string n, int ID, DatabaseConnection *cn) : User(n, ID) {
     connect = cn;
     restDAO = new RestaurantDAO(*connect);
 }
@@ -752,7 +774,7 @@ void SystemAdmin::addRestaurant(int ID) {
     int prepTime;
 
     cout << Color::BLUE << "Enter restaurant name: \n";
-    // cin >> name; cin.ignore();
+
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     getline(cin, name);
 
@@ -760,35 +782,40 @@ void SystemAdmin::addRestaurant(int ID) {
     getline(cin, address);
 
     cout << "Enter phone number: \n";
-    // cin >> phoneNumber; cin.ignore();
+
     getline(cin, phoneNumber);
 
     cout << "Enter information: \n";
     getline(cin, info);
 
-    cout << "Enter preparaion time: \n" << Color::RESET;
+    cout << "Enter preparaion time: \n"
+         << Color::RESET;
     prepTime = getValInt();
 
     Restaurant newRest(ID, name, address, 1, prepTime, phoneNumber, info);
 
     if (restDAO->addRestaurant(newRest))
-        cout << Color::GREEN << "Restaurant added successfully!\n" << Color::RESET;
+        cout << Color::GREEN << "Restaurant added successfully!\n"
+             << Color::RESET;
     else
-        cout << Color::RED << "Failed to add restaurant.\n" << Color::RESET;
+        cout << Color::RED << "Failed to add restaurant.\n"
+             << Color::RESET;
 }
-    
+
 void SystemAdmin::changeRestStatus(int ID, bool s) {
     if (restDAO->changeRestaurantStatus(ID, s))
-        cout << Color::GREEN << "Restaurant status updated!\n" << Color::RESET;
+        cout << Color::GREEN << "Restaurant status updated!\n"
+             << Color::RESET;
     else
-        cout << Color::RED << "Failed to update status.\n" << Color::RESET;
+        cout << Color::RED << "Failed to update status.\n"
+             << Color::RESET;
 }
 
 void SystemAdmin::report() const {
     auto rests = restDAO->getAllRestaurants();
 
     cout << Color::BLUE << "======== Restaurants's Report ========\n";
-    
+
     cout << "Number of restaurants: " << rests.size() << "\n";
 
     int actives = 0;
@@ -797,9 +824,10 @@ void SystemAdmin::report() const {
         actives += (rest->getStatus());
 
     cout << "Active restaurants: " << actives << "\n";
-    cout << "Inactive restaurants: " << rests.size() - actives << "\n" << Color::RESET;
+    cout << "Inactive restaurants: " << rests.size() - actives << "\n"
+         << Color::RESET;
 
-    for (auto rest : rests) 
+    for (auto rest : rests)
         delete rest;
 
     double sales = restDAO->getTotalSales();
@@ -808,52 +836,55 @@ void SystemAdmin::report() const {
     cout << Color::BLUE << "\n============ Sales report ============\n";
     cout << " Total sales: " << sales << "$\n";
     cout << " Total orders: " << orders << "\n";
-    
-    cout << Color::BLUE << "\n=========== User activity ============\n" << Color::RESET;
-    
+
+    cout << Color::BLUE << "\n=========== User activity ============\n"
+         << Color::RESET;
+
     auto userActivity = restDAO->getUserActivity();
-    
+
     if (userActivity.empty()) {
-        cout << Color::RED << "No users found.\n" << Color::RESET;
+        cout << Color::RED << "No users found.\n"
+             << Color::RESET;
     }
-    
+
     else {
-        cout << Color::BLUE << "Top customers by order count:\n" << Color::RESET;
+        cout << Color::BLUE << "Top customers by order count:\n"
+             << Color::RESET;
         int rank = 1;
-        
-        for (auto& [name, count] : userActivity)
-        cout << Color::BLUE << ' ' << rank++ << '.' << name 
-        << ": " << count << " orders\n" << Color::RESET;
+
+        for (auto &[name, count] : userActivity)
+            cout << Color::BLUE << ' ' << rank++ << '.' << name
+                 << ": " << count << " orders\n"
+                 << Color::RESET;
     }
-    
-    // cout << "======================================\n";
 
     UserDAO userDAO(*connect);
-    map <string, int> levelDist = userDAO.getLevelDistribution();
+    map<string, int> levelDist = userDAO.getLevelDistribution();
 
-    cout << Color::BLUE << "\n========= Membership levels ==========\n" << Color::RESET;
+    cout << Color::BLUE << "\n========= Membership levels ==========\n"
+         << Color::RESET;
 
-    vector <string> levels = {"Normal", "Silver", "Gold", "VIP"};
+    vector<string> levels = {"Normal", "Silver", "Gold", "VIP"};
 
-    for (auto& lvl : levels) {
+    for (auto &lvl : levels) {
         int count = levelDist.count(lvl) ? levelDist[lvl] : 0;
-        cout << Color::BLUE << " - " << lvl << ": " << count << " user(s)\n" << Color::RESET;
+        cout << Color::BLUE << " - " << lvl << ": " << count << " user(s)\n"
+             << Color::RESET;
     }
 }
 
-
 void SystemAdmin::adjustUserPoints(int userID, int newP) {
     if (newP < 0) {
-        cout << Color::RED << "Points can't be negative!\n" << Color::RESET;
+        cout << Color::RED << "Points can't be negative!\n"
+             << Color::RESET;
         return;
     }
 
     UserDAO userDAO(*connect);
 
-    string sql = "SELECT loyalty_points, membership_level FROM users WHERE id = "
-    + to_string(userID);
+    string sql = "SELECT loyalty_points, membership_level FROM users WHERE id = " + to_string(userID);
 
-    sqlite3_stmt* stmt;
+    sqlite3_stmt *stmt;
     sqlite3_prepare_v2(connect->getDatabase(), sql.c_str(), -1, &stmt, nullptr);
 
     int oldPoints = 0;
@@ -861,7 +892,7 @@ void SystemAdmin::adjustUserPoints(int userID, int newP) {
 
     if (sqlite3_step(stmt) == SQLITE_ROW) {
         oldPoints = sqlite3_column_int(stmt, 0);
-        oldLevel = (const char*)sqlite3_column_text(stmt, 1);
+        oldLevel = (const char *)sqlite3_column_text(stmt, 1);
     }
 
     sqlite3_finalize(stmt);
@@ -871,58 +902,58 @@ void SystemAdmin::adjustUserPoints(int userID, int newP) {
     if (userDAO.updateUserPoints(userID, newP)) {
         userDAO.updateUserLevel(userID, newLevel);
         userDAO.saveLevelHistory(userID, oldLevel, newLevel);
-        
-        // LevelHistoryDAO historyDAO(*connect);
-        // historyDAO.addRecord(userID, oldLevel, newLevel);
 
         cout << Color::GREEN << "User points updated successfully!\n"
-        << "old points: " << oldPoints << " -> new points: " << newP << "\n"
-        << "Level changed from " << oldLevel << " to " << newLevel << "\n" << Color::RESET;
+             << "old points: " << oldPoints << " -> new points: " << newP << "\n"
+             << "Level changed from " << oldLevel << " to " << newLevel << "\n"
+             << Color::RESET;
     }
 
     else
-        cout << Color::RED << "Failed to update user points!\n" << Color::RESET;
+        cout << Color::RED << "Failed to update user points!\n"
+             << Color::RESET;
 }
 
 void SystemAdmin::showLevelChangeLogs() const {
-
     string sql = "SELECT id, user_id, old_level, new_level, change_date FROM level_history ORDER BY change_date DESC;";
 
-    sqlite3_stmt* stmt;
-    sqlite3_prepare_v2(connect->getDatabase(),sql.c_str(), -1, &stmt, nullptr);
+    sqlite3_stmt *stmt;
+    sqlite3_prepare_v2(connect->getDatabase(), sql.c_str(), -1, &stmt, nullptr);
 
     bool hasRecords = false;
 
     cout << Color::BLUE << "\n------------ LEVEL CHANGE HISTORY ------------\n";
     cout << " ID | UserID | Old Level | New Level | Date\n";
-    cout << "----------------------------------------------\n" << Color::RESET;
+    cout << "----------------------------------------------\n"
+         << Color::RESET;
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         hasRecords = true;
         int id = sqlite3_column_int(stmt, 0);
         int userId = sqlite3_column_int(stmt, 1);
-        string oldLevel = (const char*)sqlite3_column_text(stmt, 2);
-        string newLevel = (const char*)sqlite3_column_text(stmt, 3);
-        string date = (const char*)sqlite3_column_text(stmt, 4);
+        string oldLevel = (const char *)sqlite3_column_text(stmt, 2);
+        string newLevel = (const char *)sqlite3_column_text(stmt, 3);
+        string date = (const char *)sqlite3_column_text(stmt, 4);
 
-        cout << ' ' <<  id << " | " << userId << " | " << oldLevel << " | " << newLevel << " | " << date << "\n";
+        cout << ' ' << id << " | " << userId << " | " << oldLevel << " | " << newLevel << " | " << date << "\n";
     }
 
     sqlite3_finalize(stmt);
 
     if (!hasRecords)
-        cout << Color::YELLOW << "No level change history found.\n" << Color::RESET;
+        cout << Color::YELLOW << "No level change history found.\n"
+             << Color::RESET;
 }
 
 void SystemAdmin::runDowngradeCheck() {
     UserDAO userDAO(*connect);
-    vector <int> customerIDs = userDAO.getAllCustomerIDs();
+    vector<int> customerIDs = userDAO.getAllCustomerIDs();
 
     int downCnt = 0;
 
     for (int id : customerIDs) {
-        User* usr = userDAO.getUserByID(id);
-        Customer* cust = dynamic_cast <Customer*>(usr);
+        User *usr = userDAO.getUserByID(id);
+        Customer *cust = dynamic_cast<Customer *>(usr);
 
         if (cust != nullptr) {
             string before = cust->getCurrentLevel();
@@ -935,5 +966,6 @@ void SystemAdmin::runDowngradeCheck() {
         delete usr;
     }
 
-    cout << Color::YELLOW << downCnt << " customer(s) were downgraded due to inactivity.\n" << Color::RESET;
+    cout << Color::YELLOW << downCnt << " customer(s) were downgraded due to inactivity.\n"
+         << Color::RESET;
 }
