@@ -3,6 +3,7 @@
 #include "../include/UserDAO.h"
 #include "../include/ItemDAO.h"
 #include "../include/OrderDAO.h"
+#include "../include/CouponDAO.h"
 #include "../include/Restaurant.h"
 
 int getValInt() {
@@ -473,6 +474,59 @@ void Customer::updateBadges() {
 
 const vector <string>& Customer::getBadges() const {
     return badges;
+}
+
+void Customer::checkAndIssueMonthlyCoupons() {
+    if (connect == nullptr)
+        return;
+
+    CouponDAO couponDAO(*connect);
+
+    int count = 0;
+    double disPercent = 0;
+
+    string level = levelStrategy->getLevelName();
+
+    if (level == "Silver") 
+        count = 1, disPercent = 10;
+    else if (level == "Gold") 
+        count = 1, disPercent = 15;
+    else if (level == "VIP") 
+        count = 3, disPercent = 20;
+    else 
+        return;
+
+    int alrdIssued = couponDAO.getIssuedCountofMonth(getID());
+
+    for (int i = alrdIssued; i < count; ++i) {
+        string code = "CPN-" + to_string(getID()) + '-' + to_string(rand() % 9000 + 1000);
+        couponDAO.issueCoupon(getID(), disPercent, code);
+
+        cout << Color::GREEN << "You received a new coupon: " << code
+        << " (" << disPercent << "% off\n" << Color::RESET;
+    }
+}
+
+void Customer::ShowCoupons() const {
+    if (connect == nullptr)
+        return;
+
+    CouponDAO couponDAO(*connect);
+
+    auto coupons = couponDAO.getUnusedCoup(getID());
+
+    if (coupons.empty()) {
+        cout << Color::RED << "You have no unused coupons.\n" << Color::RESET;
+
+        return;
+    }
+
+    cout << Color::YELLOW << "\n -------- YOUR COUPONS -------- \n";
+
+    for(auto& [cpID, cpDis] : coupons)
+        cout << "Coupon ID: " << cpID << "| Discount: " << cpDis << "%\n";
+
+    cout  << " ------------------------------ \n" << Color::RESET;
 }
 
 Manager::Manager(string n, int ID, Restaurant* r, DatabaseConnection* cn) 

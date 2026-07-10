@@ -62,6 +62,9 @@ class Customer : public User {
 
         void updateBadges();
         const vector <string>& getBadges() const;
+
+        void checkAndIssueMonthlyCoupons();
+        void ShowCoupons() const;
 };
 
 class Manager : public User {

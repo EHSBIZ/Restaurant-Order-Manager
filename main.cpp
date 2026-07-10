@@ -93,7 +93,7 @@ void createTables(DatabaseConnection& db) {
             code TEXT NOT NULL,
             discount_percent REAL NOT NULL,
             is_used INTEGER DEFAULT 0,
-            issued_date TEXT DEFAULT (datatime('now', 'localtime'))
+            issued_date TEXT DEFAULT (datetime('now', 'localtime'))
         );
     )";
 
@@ -215,6 +215,7 @@ void customerSection(DatabaseConnection& db, int userID) {
     "! You have successfully logged in as customer!\n" << Color::RESET;
     Customer customer(name, userID, &db);
     customer.updateBadges();
+    customer.checkAndIssueMonthlyCoupons();
 
     RestaurantDAO restDAO(db);
     vector <Restaurant*> rests = restDAO.getAllRestaurants();
@@ -323,14 +324,15 @@ void customerSection(DatabaseConnection& db, int userID) {
         cout << "| 5.Clear shopping cart             |   " << infoSecColor
         << " ---------------------------- \n" << actionSecColor;
 
+        cout << "| 6.Finalize order                  |  \n";
         
-        cout << "| 6.Finalize order                  |   " << badgeSecColor
+        cout << "| 7.Get order history               |   " << badgeSecColor
         << " ---------- BADGES ---------- \n" << actionSecColor;
-
-        cout << "| 7.Get order history               |   " <<badgeSecColor
+        
+        cout << "| 8.Show coupons                    |   " << badgeSecColor
         << "| " << badgeColor(printBadges()) << strWithSpace(lastBadge, 26) << badgeSecColor << " |\n" << actionSecColor;
         
-        cout << "| 8.Exit                            |   " << badgeSecColor
+        cout << "| 9.Exit                            |   " << badgeSecColor
         << "| " << badgeColor(printBadges()) << strWithSpace(lastBadge, 26) << badgeSecColor << " |\n" << actionSecColor;
         
         cout << " -----------------------------------    " << badgeSecColor
@@ -338,15 +340,15 @@ void customerSection(DatabaseConnection& db, int userID) {
         
         cout << "| Shopping cart total: " << intWithSpace(customer.getTotalCost(), 12) << " |   " << badgeSecColor
         << "| " << badgeColor(printBadges()) << strWithSpace(lastBadge, 26) << badgeSecColor << " |\n" << actionSecColor;
-    
+        
         cout << " -----------------------------------    " << badgeSecColor
-        << " ---------------------------- \n" << Color::RESET;
+        << " ---------------------------- \n" << actionSecColor;
 
         int action, itemID;
         action = getValidInt();
 
-        while (action < 1 || action > 8) {
-            cout << Color::RED << "Try again! Enter from 1 to 8.\n" << Color::RESET;
+        while (action < 1 || action > 9) {
+            cout << Color::RED << "Try again! Enter from 1 to 9.\n" << Color::RESET;
             action = getValidInt();
         }
 
@@ -386,6 +388,9 @@ void customerSection(DatabaseConnection& db, int userID) {
 
         else if (action == 7)
             customer.getOrderHistory();
+
+        else if (action == 8) 
+            customer.ShowCoupons();
 
         else
             break;
