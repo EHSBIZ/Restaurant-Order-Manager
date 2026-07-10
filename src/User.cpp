@@ -180,7 +180,7 @@ void Customer::finalizeOrder(Restaurant* r) {
     for (auto item : shoppingCart)
         newOrder->addItem(item);
 
-    newOrder->setStatus("Preparing...");
+    newOrder->setStatus("preparing");
     newOrder->setTotalCost(finalPrice);
 
     OrderDAO orderDAO(*connect);

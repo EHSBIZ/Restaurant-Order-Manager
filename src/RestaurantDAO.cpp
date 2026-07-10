@@ -84,7 +84,7 @@ bool RestaurantDAO::deleteRestaurant(int ID) {
 }
 
 double RestaurantDAO::getTotalSales() const {
-    double total;
+    double total = 0;
     string sql = "SELECT SUM(total_price) as total FROM orders WHERE status = 'delivered';";
 
     sqlite3_stmt* stmt;
