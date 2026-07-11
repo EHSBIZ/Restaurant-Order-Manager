@@ -512,11 +512,11 @@ void Customer::checkAndIssueMonthlyCoupons() {
 
     for (int i = alrdIssued; i < count; ++i) {
         string code = "CPN-" + to_string(getID()) + '-' + to_string(rand() % 9000 + 1000);
-        couponDAO.issueCoupon(getID(), disPercent, code);
-
-        cout << Color::GREEN << "You received a new coupon: " << code
-             << " (" << disPercent << "% off)\n"
-             << Color::RESET;
+        
+        if (couponDAO.issueCoupon(getID(), disPercent, code))
+            cout << Color::GREEN << "You received a new coupon: " << code
+                << " (" << disPercent << "% off)\n"
+                << Color::RESET;
     }
 }
 
@@ -535,12 +535,12 @@ void Customer::showCoupons() const {
         return;
     }
 
-    cout << Color::YELLOW << "\n -------- YOUR COUPONS -------- \n";
+    cout << Color::YELLOW << "\n-------- YOUR COUPONS --------\n";
 
     for (auto &[cpID, cpDis] : coupons)
-        cout << "Coupon ID: " << cpID << "| Discount: " << cpDis << "%\n";
+        cout << " Coupon ID: " << cpID << "| Discount: " << cpDis << "%\n";
 
-    cout << " ------------------------------ \n"
+    cout << "------------------------------\n"
          << Color::RESET;
 }
 

@@ -90,7 +90,7 @@ vector<Order *> OrderDAO::getOrdersByCustomer(int customerID) const {
     string sql = "SELECT id, restaurant_id, status, order_date, total_price "
                  "FROM orders WHERE customer_id = " +
                  to_string(customerID) + " "
-                                         "ORDER BY order_date DESC;";
+                                         "ORDER BY order_date DESC, id DESC;";
 
     sqlite3_stmt *stmt;
     sqlite3_prepare_v2(connect.getDatabase(), sql.c_str(), -1, &stmt, nullptr);
